@@ -221,13 +221,13 @@ footer{padding:26px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:13px;co
  </section>
  <section>
   <h2>Krediler</h2>
-  <p class="note" style="margin:0 0 8px">Aylık taksiti, kalan taksit sayısını ve sıradaki taksidin ayını yaz. Taksit bitince o para otomatik olarak borca, sonra birikime gider.</p>
+  <p class="note" style="margin:0 0 8px">Aylık taksiti, kalan taksit sayısını ve sıradaki taksidin ayını yaz. Banka uygulamasındaki faiz oranını ve kredi kapama tutarını da yazarsan, uygulama krediyi erken kapatmanın eksi bakiyeye ödemekten kârlı olup olmadığını hesaplar. Kredi bitince taksidi otomatik olarak borca, sonra birikime gider.</p>
   <div class="lst" id="loanList"></div>
   <div class="acts"><button class="btn ghost sm" type="button" data-add="loans">+ Kredi ekle</button></div>
  </section>
  <section>
   <h2>Eksi bakiyeler</h2>
-  <p class="note" style="margin:0 0 8px">Hesaptaki güncel eksi tutarı ve aylık faizini yaz. Ödeme yaptıkça tutarı güncelle. Faiz için kredili mevduat hesabının yasal üst sınırı olan aylık %4,08'i koydum. Bankanın oranı farklıysa düzelt.</p>
+  <p class="note" style="margin:0 0 8px">Hesaptaki güncel eksi tutarı ve aylık faizini yaz. Ödeme yaptıkça tutarı güncelle. Faiz için kredili mevduat hesabının yasal üst sınırı olan aylık %4,08'i koydum, bankanın oranı farklıysa düzelt. Faizi bankanın gösterdiği gibi yaz, üstüne binen %15 KKDF ve %15 BSMV'yi uygulama ekler.</p>
   <div class="lst" id="debtList"></div>
   <div class="acts"><button class="btn ghost sm" type="button" data-add="debts">+ Eksi bakiye ekle</button></div>
   <div class="stat wide" style="margin-top:14px"><span id="remainLbl">Bu ay kalan</span><b id="remain">0 ₺</b><span id="remainSub"></span></div>
@@ -317,9 +317,21 @@ function salariesOf(st){return Array.isArray(st.salaries)?st.salaries:(st.salary
 function expAt(st,k){return sum(st.expenses)}
 function goalAt(st,k){return sum(st.goal&&st.goal.parts)}
 function lumpAt(st,k){return (st.lumps||[]).filter(l=>l.month===k).reduce((s,l)=>s+(Number(l.amount)||0),0)}
+// Interest the bank shows excludes KKDF (15%) and BSMV (15%), which are added on top.
+const TAX=1.3;
+// A loan with a monthly interest rate is followed by its balance (it can be paid off early);
+// a loan without one is just a fixed list of installments.
+function loanAmort(l){return Number(l.rate)>0}
 function loanActive(l,k){if(!validKey(l.first))return false;const d=diffMonths(l.first,k);return d>=0&&d<(Number(l.months)||0)}
 function loanLast(l){return validKey(l.first)&&Number(l.months)>0?addMonths(l.first,Number(l.months)-1):null}
-function loanPayAt(st,k){return (st.loans||[]).reduce((s,l)=>s+(loanActive(l,k)?Number(l.payment)||0:0),0)}
+function loanPayAt(st,k){return (st.loans||[]).reduce((s,l)=>s+(!loanAmort(l)&&loanActive(l,k)?Number(l.payment)||0:0),0)}
+// Balance of an amortizing loan when the bank's payoff figure is not known: the value
+// today of the installments left.
+function loanEstBal(l,fromKey){
+ const r=(Number(l.rate)||0)*TAX/100,p=Number(l.payment)||0,last=loanLast(l);if(!last)return 0;
+ const n=Math.max(0,diffMonths(validKey(l.first)&&diffMonths(fromKey,l.first)>0?l.first:fromKey,last)+1);
+ return r>0?p*(1-Math.pow(1+r,-n))/r:p*n}
+function loanBal(l,fromKey,useStart){const v=useStart&&l.startBalance!==null&&l.startBalance!==undefined?l.startBalance:l.balance;return v===null||v===undefined||v===''?loanEstBal(l,fromKey):Math.max(0,Number(v)||0)}
 function monthInfo(st,k){
  const m=parseKey(k).m;
  const mult=(st.bonuses||[]).filter(b=>Number(b.month)===m).reduce((s,b)=>s+(Number(b.mult)||0),0);
@@ -329,25 +341,40 @@ function monthInfo(st,k){
  const income=salary+bonus+other;
  return {key:k,salary,bonus,mult,other,exp,loan,lump,income,remain:income-exp-loan};
 }
-// Runs the months from index `from` (counted from st.start). Each month the negative balances
-// earn interest, then the money set aside (rate% of what is left after expenses and loan
-// installments, plus any one-off income) pays the balances, highest monthly interest first.
-// What is left after the balances are cleared is savings.
+// Runs the months from index `from` (counted from st.start). Each month every balance earns
+// interest (with taxes), loan installments are paid, then the money set aside (rate% of
+// what is left, plus any one-off income) pays the balances, highest interest first.
+// Paying off a loan early frees its installment for the next months. What is left is savings.
 function simulate(st,rate,from,count,bal){
- const ds=(st.debts||[]).map((d,i)=>({id:d.id,rate:Math.max(0,Number(d.rate)||0),bal:Math.max(0,Number(bal[i])||0)}));
- const order=()=>ds.slice().sort((a,b)=>b.rate-a.rate||a.bal-b.bal);
+ const its=[];
+ (st.debts||[]).forEach((d,i)=>its.push({id:d.id,kind:'debt',rate:Math.max(0,Number(d.rate)||0),bal:Math.max(0,Number(bal.debts[i])||0)}));
+ (st.loans||[]).forEach((l,i)=>{if(loanAmort(l))its.push({id:l.id,kind:'loan',l,rate:Number(l.rate),bal:Math.max(0,Number(bal.loans[i])||0)})});
+ const order=()=>its.filter(x=>x.bal>0.5).sort((a,b)=>b.rate-a.rate||a.bal-b.bal);
  const out=[];
  for(let n=0;n<count;n++){
   const k=addMonths(st.start,from+n);const mi=monthInfo(st,k);
-  let interest=0;for(const d of ds){if(d.bal>0.5){const x=d.bal*d.rate/100;d.bal+=x;interest+=x}}
+  let interest=0;for(const x of its){if(x.bal>0.5){const v=x.bal*x.rate*TAX/100;x.bal+=v;interest+=v}}
+  // An installment stays in the budget until the loan's original last month, even when the
+  // loan was closed early: what it no longer needs goes to the other balances, then savings.
+  const due={};let mand=0,freed=0;
+  for(const x of its){if(x.kind!=='loan')continue;const l=x.l;const last=loanLast(l);
+   const sched=loanActive(l,k);const p=Number(l.payment)||0;
+   if(x.bal<=0.5){if(sched){mand+=p;freed+=p}continue}
+   if(validKey(l.first)&&diffMonths(l.first,k)<0)continue;
+   const pay=last&&diffMonths(last,k)>=0?x.bal:Math.min(p,x.bal);x.bal-=pay;due[x.id]=pay;
+   if(sched){mand+=Math.max(p,pay);freed+=Math.max(0,p-pay)}else mand+=pay}
+  mi.loan+=mand;mi.remain-=mand;
   const short=Math.max(0,-mi.remain);
-  if(short>0&&ds.length)order()[0].bal+=short;
+  const dl=its.filter(x=>x.kind==='debt');
+  if(short>0&&dl.length)dl.slice().sort((a,b)=>b.rate-a.rate)[0].bal+=short;
   const set=Math.max(0,mi.remain)*rate/100;
-  let money=set+mi.lump-(short>0&&!ds.length?short:0);mi.alloc=Math.max(0,money);
+  let money=set+mi.lump+freed-(short>0&&!dl.length?short:0);mi.alloc=Math.max(0,money);mi.freed=freed;
   const pay={};let toDebt=0;
-  for(const d of order()){if(money<=0)break;if(d.bal<=0.5)continue;const p=Math.min(money,d.bal);d.bal-=p;money-=p;pay[d.id]=p;toDebt+=p}
-  for(const d of ds)if(d.bal<=0.5)d.bal=0;
-  Object.assign(mi,{interest,short,pay,toDebt,toSave:money,plan:money,live:Math.max(0,mi.remain)-set,bals:ds.map(d=>d.bal),debt:ds.reduce((s,d)=>s+d.bal,0)});
+  for(const x of order()){if(money<=0)break;const p=Math.min(money,x.bal);x.bal-=p;money-=p;pay[x.id]=p;toDebt+=p}
+  for(const x of its)if(x.bal<=0.5)x.bal=0;
+  const bals={};for(const x of its)bals[x.id]=x.bal;
+  Object.assign(mi,{interest,short,due,pay,toDebt,toSave:money,plan:money,live:Math.max(0,mi.remain)-set,bals,
+   debt:dl.reduce((s,x)=>s+x.bal,0),loanBal:its.filter(x=>x.kind==='loan').reduce((s,x)=>s+x.bal,0)});
   out.push(mi);
  }
  return out;
@@ -367,9 +394,10 @@ function calc(st,rate,todayKey){
  let end=addMonths(todayKey,-1);
  if(lastEntered&&diffMonths(end,lastEntered)>0)end=lastEntered;
  const elapsed=Math.min(N,Math.max(0,diffMonths(start,end)+1));
- const debts=st.debts||[];
- const startBal=debts.map(d=>d.startBalance===null||d.startBalance===undefined?Number(d.balance)||0:Number(d.startBalance)||0);
- const curBal=debts.map(d=>Number(d.balance)||0);
+ const debts=st.debts||[],loans=st.loans||[];
+ const fwdStart=addMonths(start,elapsed);
+ const startBal={debts:debts.map(d=>d.startBalance===null||d.startBalance===undefined?Number(d.balance)||0:Number(d.startBalance)||0),loans:loans.map(l=>loanAmort(l)?loanBal(l,start,true):0)};
+ const curBal={debts:debts.map(d=>Number(d.balance)||0),loans:loans.map(l=>loanAmort(l)?loanBal(l,fwdStart,false):0)};
  const plan=simulate(st,rate,0,N,startBal);
  const future=N-elapsed;
  const fwd=simulate(st,rate,elapsed,Math.max(future,360),curBal);
@@ -383,15 +411,18 @@ function calc(st,rate,todayKey){
  const reached=goal>0&&realNow>=goal;
  let reachKey=null,reachIdx=-1;
  if(!reached&&goal>0){let acc=realNow;for(let i=0;i<fwd.length;i++){acc+=fwd[i].toSave;if(acc>=goal){reachKey=fwd[i].key;reachIdx=i;break}}}
- const debtNow=curBal.reduce((a,b)=>a+Math.max(0,b),0);
- const interestNow=debts.reduce((s,d)=>s+Math.max(0,Number(d.balance)||0)*Math.max(0,Number(d.rate)||0)/100,0);
- const planDebtNow=elapsed>0?plan[elapsed-1].debt:startBal.reduce((a,b)=>a+b,0);
+ const debtNow=curBal.debts.reduce((a,b)=>a+Math.max(0,b),0);
+ let interestNow=0;debts.forEach((d,i)=>interestNow+=Math.max(0,curBal.debts[i])*Math.max(0,Number(d.rate)||0)*TAX/100);
+ loans.forEach((l,i)=>{if(loanAmort(l))interestNow+=curBal.loans[i]*Number(l.rate)*TAX/100});
+ const planDebtNow=elapsed>0?plan[elapsed-1].debt:startBal.debts.reduce((a,b)=>a+b,0);
  let debtFreeKey=null,debtFreeIdx=-1;
  if(debtNow>0.5){for(let i=0;i<fwd.length;i++){if(fwd[i].debt<=0.5){debtFreeKey=fwd[i].key;debtFreeIdx=i;break}}}
- const fwdStart=addMonths(start,elapsed);
- let loansEndKey=null,loanLeft=0;
- for(const l of st.loans||[]){const last=loanLast(l);if(!last||diffMonths(fwdStart,last)<0)continue;if(!loansEndKey||diffMonths(loansEndKey,last)>0)loansEndKey=last;
-  for(let k=validKey(l.first)&&diffMonths(fwdStart,l.first)>0?l.first:fwdStart;diffMonths(k,last)>=0;k=addMonths(k,1))loanLeft+=Number(l.payment)||0}
+ // when each loan ends: fixed ones on their last installment, followed ones when the balance hits 0
+ const loanEnd={};let loansEndKey=null,loanLeft=0;
+ loans.forEach((l,i)=>{let k=null;
+  if(loanAmort(l)){loanLeft+=curBal.loans[i];if(curBal.loans[i]>0.5){for(const f of fwd){if(f.bals[l.id]<=0.5){k=f.key;break}}}}
+  else{const last=loanLast(l);if(last&&diffMonths(fwdStart,last)>=0){k=last;for(let m=validKey(l.first)&&diffMonths(fwdStart,l.first)>0?l.first:fwdStart;diffMonths(m,last)>=0;m=addMonths(m,1))loanLeft+=Number(l.payment)||0}}
+  if(k){loanEnd[l.id]=k;if(!loansEndKey||diffMonths(loansEndKey,k)>0)loansEndKey=k}});
  let allFreeKey=null;
  if(debtNow>0.5||loansEndKey){const a=debtNow>0.5?debtFreeKey:null;const b=loansEndKey?addMonths(loansEndKey,1):null;
   allFreeKey=debtNow>0.5&&!a?null:(!a?b:!b?a:(diffMonths(a,b)>0?b:a))}
@@ -403,7 +434,7 @@ function calc(st,rate,todayKey){
  const now=fwd[0];
  const avg=N>0?planAll/N:0;
  return {N,goal,goalTarget,s0,actualSum,adjSum,realNow,elapsed,plannedNow,devNow,future,projFinal,planFinal,gapFinal,reached,reachKey,reachIdx,rows,nextKey,plan,fwd,now,avg,
-  debtNow,interestNow,planDebtNow,debtFreeKey,debtFreeIdx,loansEndKey,loanLeft,allFreeKey,saveStartKey,shortMonths,
+  debtNow,interestNow,planDebtNow,debtFreeKey,debtFreeIdx,loansEndKey,loanEnd,loanLeft,allFreeKey,saveStartKey,shortMonths,curBal,
   progress:goal>0?realNow/goal:0,planProgress:goal>0?plannedNow/goal:0,projProgress:goalTarget>0?projFinal/goalTarget:0};
 }
 // LOGIC-END
@@ -467,7 +498,7 @@ function normalize(o){
    raisePct:o.salary&&o.salary.raisePct!==undefined?Number(o.salary.raisePct)||0:20,
    raiseMonth:o.salary&&Number(o.salary.raiseMonth)>=1&&Number(o.salary.raiseMonth)<=12?Number(o.salary.raiseMonth):7},
   salaries:Array.isArray(o.salaries)?o.salaries.filter(x=>x&&typeof x==='object').map(normSal):(o.salary?[normSal(Object.assign({name:'Maaş 1',bonus:true},o.salary))]:[]),
-  loans:(Array.isArray(o.loans)?o.loans:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),name:String(x.name||''),payment:Number(x.payment)||0,months:Math.max(0,Math.round(Number(x.months)||0)),first:validKey(x.first)?x.first:today()})),
+  loans:(Array.isArray(o.loans)?o.loans:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),name:String(x.name||''),payment:Number(x.payment)||0,months:Math.max(0,Math.round(Number(x.months)||0)),first:validKey(x.first)?x.first:today(),rate:Number(x.rate)||0,balance:x.balance===null||x.balance===undefined||x.balance===''?null:Number(x.balance)||0,startBalance:x.startBalance===null||x.startBalance===undefined?null:Number(x.startBalance)||0})),
   debts:(Array.isArray(o.debts)?o.debts:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),name:String(x.name||''),balance:Number(x.balance)||0,startBalance:x.startBalance===null||x.startBalance===undefined?null:Number(x.startBalance)||0,rate:x.rate===undefined?4.08:Number(x.rate)||0})),
   v:Number(o.v)||1,
   bonuses:Array.isArray(o.bonuses)?o.bonuses.filter(x=>x&&Number(x.month)>=1&&Number(x.month)<=12).map(x=>({id:String(x.id||uid()),month:Number(x.month),mult:Number(x.mult)||0})):defaultBonuses()};
@@ -601,20 +632,24 @@ function salHTML(){return st.salaries.map((sl,si)=>`<div class="card" data-sal="
   <div style="margin-top:8px"><label>Son maaş ayı (boş bırakırsan devam eder)</label><input type="month" data-sf="end" value="${esc(sl.end||'')}"></div>
   <label class="chk"><input type="checkbox" data-sf="bonus"${sl.bonus?' checked':''}> İkramiye alır</label>
  </div>`).join('')||'<p class="note">Henüz maaş yok.</p>'}
-function loanHTML(){return st.loans.map(x=>{const last=loanLast(x);const left=(Number(x.payment)||0)*(Number(x.months)||0);
+function loanHTML(r){return st.loans.map(x=>{const last=loanLast(x);const am=loanAmort(x);const end=r&&r.loanEnd[x.id];
+ const info=am?`Faiziyle takip ediliyor. Kalan borç ${fmt(loanBal(x,r?addMonths(st.start,r.elapsed):st.start,false))}${x.balance===null?' (taksitlerden tahmin)':''}. Bu planla ${end?mName(end)+' ayında kapanıyor':'kapanıyor'}${end&&last&&diffMonths(end,last)>0?`, normalden ${diffMonths(end,last)} ay erken`:''}.`
+  :(last?`Son taksit ${mName(last)} · Kalan toplam ${fmt((Number(x.payment)||0)*(Number(x.months)||0))}. Faizini yazarsan erken kapatma da hesaplanır.`:'Taksit sayısını yaz.');
  return `<div class="li loan" data-key="loans" data-id="${esc(x.id)}">
   <input aria-label="Kredi adı" data-f="name" value="${esc(x.name)}" placeholder="Kredi adı">
   <button class="x" type="button" data-del aria-label="Sil">×</button>
   <div><label>Aylık taksit</label><input data-f="payment" inputmode="decimal" value="${x.payment?esc(fmtN(x.payment)):''}" placeholder="₺"></div>
   <div class="c2"><label>Kalan taksit sayısı</label><input data-f="months" inputmode="numeric" value="${x.months||''}"></div>
+  <div><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${x.rate?esc(String(x.rate).replace('.',',')):''}" placeholder="boş"></div>
+  <div class="c2"><label>Kapama tutarı</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="bilmiyorsan boş"></div>
   <div class="full"><label>Sıradaki taksit ayı</label><input type="month" data-f="first" value="${esc(x.first||'')}"></div>
-  <p class="note full">${last?`Son taksit ${mName(last)} · Kalan toplam ${fmt(left)}`:'Taksit sayısını yaz.'}</p></div>`}).join('')||'<p class="note">Kredi yok.</p>'}
+  <p class="note full">${esc(info)}</p></div>`}).join('')||'<p class="note">Kredi yok.</p>'}
 function debtHTML(){return st.debts.map(x=>`<div class="li debt" data-key="debts" data-id="${esc(x.id)}">
   <input aria-label="Ad" data-f="name" value="${esc(x.name)}" placeholder="ör. Kredili hesap">
   <button class="x" type="button" data-del aria-label="Sil">×</button>
   <div><label>Güncel eksi tutar</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="₺"></div>
   <div class="c2"><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${esc(String(x.rate).replace('.',','))}"></div>
-  <p class="note full">${x.balance>0?`Ayda yaklaşık ${fmt(x.balance*(Number(x.rate)||0)/100)} faiz işliyor.`:'Kapandı.'}</p></div>`).join('')||'<p class="note">Eksi bakiye yok.</p>'}
+  <p class="note full">${x.balance>0?`Vergilerle ayda yaklaşık ${fmt(x.balance*(Number(x.rate)||0)*TAX/100)} faiz işliyor.`:'Kapandı.'}</p></div>`).join('')||'<p class="note">Eksi bakiye yok.</p>'}
 function bonHTML(){return st.bonuses.map(x=>`<div class="li bon" data-key="bonuses" data-id="${esc(x.id)}">
   <select aria-label="Ay" data-f="month">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===x.month?' selected':''}>${m}</option>`).join('')}</select>
   <input aria-label="Kaç maaş" data-f="mult" inputmode="decimal" value="${x.mult?esc(String(x.mult).replace('.',',')):''}" placeholder="Kaç maaş">
@@ -695,7 +730,7 @@ function render(){
  const ae=document.activeElement;
  if(!(ae&&ae.closest&&ae.closest('#incList,#expList,#partList,#salList,#bonList,#lumpList,#loanList,#debtList'))){
   $('salList').innerHTML=salHTML();
-  $('loanList').innerHTML=loanHTML();
+  $('loanList').innerHTML=loanHTML(r);
   $('debtList').innerHTML=debtHTML();
   $('bonList').innerHTML=bonHTML();
   $('incList').innerHTML=rowsHTML(st.incomes,'incomes');
@@ -722,8 +757,10 @@ function renderRoad(r){
  const rt=st.rate,nw=r.now;
  $('durTitle').textContent=`Durum değerlendirmesi (%${rt})`;
  const P=[];
- if(r.debtNow>0.5)P.push(`Şu an ${fmt(r.debtNow)} eksi bakiyen var ve ayda yaklaşık ${fmt(r.interestNow)} faiz işliyor. Bu yüzden ayırdığın para önce, faizi en yüksek olandan başlayarak eksi bakiyelere gidiyor.`);
- if(r.loanLeft>0)P.push(`Kredilerde ${fmt(r.loanLeft)} taksit kaldı. Son taksit ${mName(r.loansEndKey)} ayında, sonrasında taksitlere giden para da borca ve birikime kalıyor.`);
+ if(r.debtNow>0.5||r.interestNow>0.5)P.push((r.debtNow>0.5?`Şu an ${fmt(r.debtNow)} eksi bakiyen var. `:'')+`Borçların için vergilerle birlikte ayda yaklaşık ${fmt(r.interestNow)} faiz işliyor. Bu yüzden ayırdığın para önce, faizi en yüksek olandan başlayarak borçlara gidiyor.`);
+ if(r.loanLeft>0)P.push(`Kredilerde yaklaşık ${fmt(r.loanLeft)} borç kaldı. Bu planla son kredi ${mName(r.loansEndKey)} ayında kapanıyor, sonrasında taksitlere giden para da borca ve birikime kalıyor.`);
+ const ord=[...st.debts.map((d,i)=>({n:d.name||'Eksi bakiye',rt:Number(d.rate)||0,b:r.curBal.debts[i]})),...st.loans.map((l,i)=>({n:l.name||'Kredi',rt:loanAmort(l)?Number(l.rate):0,b:r.curBal.loans[i],am:loanAmort(l)}))].filter(x=>x.b>0.5&&x.rt>0).sort((a,b)=>b.rt-a.rt||a.b-b.b);
+ if(ord.length>1)P.push(`Fazladan ödemeyi faizi en yüksekten başlayarak bu sırayla yap: ${ord.map(x=>`${x.n} (%${String(x.rt).replace('.',',')})`).join(', ')}.`+(st.loans.some(l=>!loanAmort(l)&&loanLast(l))?' Faizini yazmadığın krediler sadece taksitle ödeniyor.':''));
  if(r.debtNow>0.5)P.push(r.debtFreeKey?`Bu oranla eksi bakiyeler ${mName(r.debtFreeKey)} ayında kapanıyor${r.saveStartKey?`, birikim ${mName(r.saveStartKey)} ayında başlıyor`:''}.`:'Bu oranla eksi bakiyeler kapanmıyor, faiz ödediğinden hızlı büyüyor.');
  if(r.allFreeKey)P.push(`${mName(r.allFreeKey)} ayından itibaren hiç borcun kalmıyor.`);
  if(r.goal>0)P.push(r.reached?'Hedefe ulaştın.':r.reachKey?`Hedefe ${mName(r.reachKey)} ayında ulaşıyorsun. Hedef tarihte birikimin ${fmt(r.projFinal)} oluyor, hedefin ${r.gapFinal>=0?fmt(r.gapFinal)+' üstünde':fmt(-r.gapFinal)+' altında'}.`:'Bu oranla hedefe ulaşılmıyor.');
@@ -747,7 +784,8 @@ function renderRoad(r){
  if(nw){
   h+=line('Gelir',fmt(nw.income+nw.lump),[nw.salary?`maaş ${fmt(nw.salary)}`:'',nw.bonus?`ikramiye ${fmt(nw.bonus)}`:'',nw.other?`diğer ${fmt(nw.other)}`:'',nw.lump?`tek seferlik ${fmt(nw.lump)}`:''].filter(Boolean).join(' · '));
   h+=line('Sabit giderler',fmt(nw.exp));
-  for(const l of st.loans)if(loanActive(l,nw.key))h+=line(esc(l.name||'Kredi'),fmt(l.payment),`taksit, ${diffMonths(nw.key,loanLast(l))+1} taksit kaldı`);
+  for(const l of st.loans){const am=loanAmort(l);const due=am?(nw.due[l.id]||0):(loanActive(l,nw.key)?Number(l.payment)||0:0);const ex=nw.pay[l.id]||0;if(!due&&!ex)continue;
+   h+=line(esc(l.name||'Kredi'),fmt(due+ex),ex?`taksit ${fmt(due)} + erken ödeme ${fmt(ex)}, faiz %${String(l.rate).replace('.',',')}`:am?`taksit, faiz %${String(l.rate).replace('.',',')}`:`taksit, ${diffMonths(nw.key,loanLast(l))+1} taksit kaldı`)}
   const order=st.debts.map((d,i)=>({d,i})).filter(x=>x.d.balance>0.5).sort((a,b)=>(Number(b.d.rate)||0)-(Number(a.d.rate)||0)||a.d.balance-b.d.balance);
   for(const {d} of order){const p=nw.pay[d.id]||0;h+=line(esc(d.name||'Eksi bakiye'),p?fmt(p):'Şimdilik sadece faiz',p?`ek ödeme, aylık faiz %${String(d.rate).replace('.',',')}`:`sırası gelince kapanacak`)}
   h+=line('Birikime',fmt(nw.toSave));
@@ -760,9 +798,10 @@ function renderRoad(r){
  const lastKey=fw[lim-1]?.key;
  const inWin=k=>k&&fw[0]&&diffMonths(fw[0].key,k)>=0&&diffMonths(k,lastKey)>=0;
  for(const sl of st.salaries){if(inWin(sl.end)){const v=salaryAt(sl,sl.end);ev.push({k:sl.end,c:'warn',t:`${sl.name||'Maaş'} son maaşı`,s:`Sonraki aydan gelir ayda ${fmt(v)} azalıyor.`})}}
- for(const l of st.loans){const k=loanLast(l);if(inWin(k))ev.push({k,c:'loan',t:`${l.name||'Kredi'} son taksidi`,s:`Sonraki aydan ayda ${fmt(l.payment)} boşa çıkıyor.`})}
- const prev=st.debts.map(d=>Number(d.balance)||0);
- for(let i=0;i<lim;i++){fw[i].bals.forEach((b,j)=>{if(prev[j]>0.5&&b<=0.5){const d=st.debts[j];ev.push({k:fw[i].key,c:'debt',t:`${d.name||'Eksi bakiye'} kapanıyor`,s:`Bu ay ${fmt(fw[i].pay[d.id]||0)} ödeyerek.`})}prev[j]=b})}
+ for(const l of st.loans){const k=r.loanEnd[l.id];if(!inWin(k))continue;const last=loanLast(l);const early=loanAmort(l)&&last&&diffMonths(k,last)>0;
+  ev.push({k,c:'loan',t:early?`${l.name||'Kredi'} erken kapanıyor`:`${l.name||'Kredi'} son taksidi`,s:early?`Normalden ${diffMonths(k,last)} ay erken. Taksidi ${mName(last)} ayına kadar diğer borçlara gidiyor.`:`Sonraki aydan ayda ${fmt(l.payment)} boşa çıkıyor.`})}
+ const prev={};st.debts.forEach((d,i)=>prev[d.id]=r.curBal.debts[i]);
+ for(let i=0;i<lim;i++){for(const d of st.debts){const b=fw[i].bals[d.id];if(prev[d.id]>0.5&&b<=0.5)ev.push({k:fw[i].key,c:'debt',t:`${d.name||'Eksi bakiye'} kapanıyor`,s:`Bu ay ${fmt(fw[i].pay[d.id]||0)} ödeyerek.`});prev[d.id]=b}}
  if(r.debtNow>0.5&&r.saveStartKey&&inWin(r.saveStartKey)){const x=fw.find(f=>f.key===r.saveStartKey);ev.push({k:r.saveStartKey,c:'goal',t:'Birikime başlıyorsun',s:`İlk ay ${fmt(x.toSave)}.`})}
  for(const l of st.lumps||[])if(inWin(l.month))ev.push({k:l.month,c:'goal',t:l.name||'Tek seferlik gelir',s:`${fmt(l.amount)} giriyor.`});
  let acc=r.realNow,ci=0;const parts=st.goal.parts.filter(x=>Number(x.amount)>0);let cumT=0;const th=parts.map(x=>(cumT+=Number(x.amount)));
@@ -824,7 +863,7 @@ function listInput(e){
  if(f==='payment'||f==='balance'||f==='rate'||f==='months'||f==='first'){
   if(f==='first'){if(!validKey(inp.value))return;item.first=inp.value}
   else if(f==='months'){const n=parseNum(inp.value);item.months=isNaN(n)?0:Math.max(0,Math.round(n))}
-  else{const n=parseNum(inp.value);item[f]=isNaN(n)?0:n}
+  else{const n=parseNum(inp.value);item[f]=isNaN(n)?(li.dataset.key==='loans'&&f==='balance'?null:0):n}
   if(f==='balance'&&e.type==='change'&&(item.startBalance===null||item.startBalance===undefined||diffMonths(st.start,today())<=0))item.startBalance=item.balance;
   touch();return}
  if(f==='name')item.name=inp.value;
