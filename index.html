@@ -901,6 +901,18 @@ $('salList').addEventListener('input',salField);$('salList').addEventListener('c
 $('startMonth').addEventListener('change',e=>{if(validKey(e.target.value)){st.start=e.target.value;touch()}});
 $('startSavings').addEventListener('change',e=>{const n=parseNum(e.target.value);st.startSavings=isNaN(n)?0:n;e.target.value=st.startSavings?fmtN(st.startSavings):'';touch()});
 
+/* para alanlarında yazarken bin ayırıcısı: 300000 -> 300.000 */
+const MONEY='[data-f=amount],[data-f=payment],[data-f=balance],[data-f=per],[data-owe],#actAmount,#valNew,#startSavings';
+document.addEventListener('input',e=>{
+ const i=e.target;if(!i.matches||!i.matches(MONEY))return;
+ const raw=i.value,neg=/^\s*[-−]/.test(raw)?'-':'',keep=s=>s.replace(/[^\d,]/g,'');
+ const left=keep(raw.slice(0,i.selectionStart??raw.length)).length;
+ const [a,...d]=keep(raw).split(',');
+ const v=neg+a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+$)/g,'.')+(d.length?','+d.join('').slice(0,2):'');
+ if(v===raw)return;
+ i.value=v;let p=neg.length,n=0;while(p<v.length&&n<left){if(v[p]!=='.')n++;p++}
+ i.setSelectionRange(p,p)},true);
+
 /* backup */
 const backupText=()=>JSON.stringify({app:'birikim-hedefim',savedAt:new Date().toISOString(),data:st},null,1);
 $('cpBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backupText());toast('Yedek kopyalandı. Notlar\'a yapıştırıp sakla.')}catch(e){$('impText').value=backupText();$('impText').closest('details').open=true;$('impText').select();toast('Kopyalanamadı, metni elle kopyala')}});
