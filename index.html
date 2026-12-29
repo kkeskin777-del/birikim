@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Birikim">
 <meta name="theme-color" content="#0f4c5c">
 <title>Birikim hedefim</title>
-<meta name="claude:search" content="Kişisel birikim ve borç kapama planlayıcısı. Maaşlar, zamlar, ikramiyeler, sabit giderler, krediler ve eksi bakiyeler girilir; uygulama hangi borca ne kadar ödeneceğini önerir ve yol haritası çıkarır, kalan paranın yüzde 40 ile 80 arası birikim senaryoları sekmelerde hedef tarihe kadar hesaplanır, her ay gerçekleşen birikim yazılıp planla karşılaştırılır. Bahçeli ev, atölye ve araba çizimi birikim arttıkça alttan üste renklenir. Bütçe ve tasarruf takipçisi, birikim planlayıcı.">
+<meta name="claude:search" content="Kişisel birikim ve borç kapama planlayıcısı. Gelir, altı aylık dönemlerle gider, kredi, eksi bakiye ve hedef girilir; sayfa bu gidişle hedefe hangi ay ulaşılacağını ve bu ay borca ve birikime ne kadar ayrılacağını söyler. Bahçeli ev, atölye ve araba çizimi birikim arttıkça renklenir. Bütçe ve tasarruf takipçisi.">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230f4c5c'/%3E%3Crect y='120' width='180' height='60' fill='%237a9a3a'/%3E%3Cpath d='M40 120V80l35-28 35 28v40z' fill='%23f4efe6'/%3E%3Cpath d='M32 84l43-36 43 36' fill='none' stroke='%23d9622b' stroke-width='10'/%3E%3Crect x='118' y='96' width='34' height='24' fill='%23c8a165'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -103,179 +103,165 @@ textarea{width:100%;min-height:110px;font:13px ui-monospace,monospace;border-rad
 footer{padding:26px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:13px;color:var(--mute)}
 @media(max-width:520px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .btn{grid-column:1/-1}.big .pct{font-size:38px}}
 @media(prefers-reduced-motion:no-preference){#fillRect,#planLine,#band{transition:y .6s ease,height .6s ease}}
+/* sade görünüm */
+.answer{margin-top:14px}.answer small{display:block;font-size:15px;opacity:.9}
+.answer b{display:block;font:700 40px/1.1 Outfit,sans-serif;margin:4px 0}
+.scene svg{max-height:30vh}
+.li.sal{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px}.li.sal input{padding:10px 8px}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 84px);width:max-content;max-width:calc(100vw - 32px)}
+.prog{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:#f6c445}
+.progtx{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}
+.rates button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;min-height:56px}
+.rates button small{font:500 12px Inter,sans-serif;opacity:.85}
+.pay{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pay b{white-space:nowrap}.pay small{display:block;color:var(--mute);font-size:13px}
+.pay.do{font-weight:600}.pay.do b{color:var(--acc)}.pay:last-child{border:0}
+.grp{padding:0;overflow:hidden}
+.grp>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;min-height:60px;list-style:none;font:700 18px Outfit,sans-serif}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary span{margin-left:auto;font:500 15px Inter,sans-serif;color:var(--mute);text-align:right}
+.grp>summary::after{content:'';width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.grp[open]>summary::after{transform:rotate(-135deg)}
+.grp>div{padding:0 16px 18px}.grp .card{background:var(--bg);border:1px solid var(--line)}
+.grp h3{font-size:16px;margin:20px 0 8px}.grp>div>h3:first-child{margin-top:0}
+.more{background:none;padding:0;margin:8px 0 0}.more>summary{color:var(--mute);font-weight:500;font-size:14px;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+dialog{border:0;border-radius:16px;padding:20px;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}dialog form>div{margin-bottom:12px}
+.err{color:var(--neg);font-size:14px;margin:0 0 8px}
+.half{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}.half label{margin:0}
+#expList>.li{border-bottom:1px solid var(--line);padding-bottom:4px}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.rec>div{flex:1}.rec small{display:block;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
 <div class="view" data-view="ozet">
-<header class="hero">
- <div class="wrap">
-  <div class="top"><h1>Birikim hedefim</h1><span class="sync" id="sync">Yükleniyor…</span></div>
-  <div class="scene" id="scene"></div>
-  <div class="big">
-   <div><span class="pct" id="pct">%0</span><small id="pctSub">hedefin tamamlandı</small></div>
-   <div class="r"><small>Birikimin</small><b id="nowVal" style="font:700 20px Outfit,sans-serif">0 ₺</b><small id="goalVal">Hedef 0 ₺</small></div>
-  </div>
-  <div class="legend" id="legend"></div>
- </div>
-</header>
+<header class="hero"><div class="wrap">
+ <div class="top"><h1 style="font-size:20px">Birikim hedefim</h1><span class="sync" id="sync">Yükleniyor…</span></div>
+ <div class="answer"><small id="ansTop"></small><b id="ansBig"></b><small id="ansSub"></small></div>
+ <div class="scene" id="scene"></div>
+ <div class="prog"><i id="progBar"></i></div>
+ <div class="progtx"><span id="nowVal"></span><span id="goalVal"></span></div>
+</div></header>
 <main class="wrap">
+ <div id="sampleBox" class="warn" hidden><b>Bunlar örnek rakamlar.</b> Kendi bilgilerini girince sonuç sana göre çıkar.<div class="acts"><button class="btn" type="button" id="freshBtn">Kendi bilgilerimi gir</button></div></div>
+ <div id="warn"></div>
  <section>
-  <label>Giderlerden ve kredi taksitlerinden sonra kalan paranın ne kadarını ayıracaksın?</label>
-  <div class="rates" role="tablist" id="tabs"></div>
-  <h2 id="ozetTitle" style="margin-top:16px">%50 birikimle</h2>
-  <div class="grid" id="stats"></div>
-  <p class="brief" id="brief"></p>
-  <div id="warn"></div>
- </section>
-</main>
-</div>
-
-<div class="view" data-view="yol" hidden>
-<main class="wrap">
- <section>
-  <h2 id="durTitle">Durum değerlendirmesi</h2>
-  <div class="rates" role="tablist" id="tabs2"></div>
-  <div id="assess" style="margin-top:12px"></div>
+  <h2 id="payTitle">Bu ay ne yapmalısın?</h2>
+  <div class="card" style="padding:4px 14px" id="payPlan"></div>
+  <button class="btn" style="width:100%;min-height:52px" type="button" id="recBtn"></button>
  </section>
  <section>
-  <h2 id="payTitle">Bu ay ne nereye?</h2>
-  <div class="parts" id="payPlan"></div>
+  <h2 style="margin-bottom:4px">Ne kadar ayıracaksın?</h2>
+  <p class="note" style="margin:0 0 10px">Gider ve taksitlerden sonra kalan paranın yüzdesi. Altında hedefe ulaşacağın tarih yazıyor, dokunup dene.</p>
+  <div class="rates" id="tabs"></div>
  </section>
  <section>
-  <h2>Yol haritası</h2>
+  <h2>Sırada ne var?</h2>
   <ol class="road" id="road"></ol>
+  <details class="more" id="roadMore"><summary>Sonraki adımları da göster</summary><ol class="road" id="road2" style="margin-top:8px"></ol></details>
  </section>
  <section>
-  <h2>Oranlara göre</h2>
-  <div class="scroll"><table id="cmp"></table></div>
-  <p class="note">Bir satıra dokununca o oranı seçersin.</p>
- </section>
-</main>
-</div>
-
-<div class="view" data-view="birikim" hidden>
-<main class="wrap">
- <section>
-  <h2>Bu ay ne biriktirdin?</h2>
-  <form class="form" id="actForm">
-   <div><label for="actMonth">Ay</label><input type="month" id="actMonth"></div>
-   <div><label for="actAmount">Biriktirdiğin tutar (₺)</label><input id="actAmount" inputmode="decimal" autocomplete="off" placeholder="ör. 25.000"></div>
-   <button class="btn" type="submit">Kaydet</button>
-  </form>
-  <p class="note">Aynı aya tekrar yazarsan eskisinin yerine geçer.</p>
-  <div class="grid" id="bStats" style="margin-top:12px"></div>
-  <h3 class="h3" id="rowsTitle">Plan ve gerçekleşen</h3>
-  <div class="scroll"><table id="rows"></table></div>
- </section>
- <section>
-  <h2>Birikimin şu anki değeri</h2>
-  <p class="note" style="margin:0 0 10px">Parayı altına ya da dövize çevirdiysen ve değeri değiştiyse bugünkü toplam değeri yaz. Aradaki fark eklenir, sonraki aylık girişler bunun üstüne eklenir.</p>
-  <form class="form" id="valForm">
-   <div><label>Şu an görünen</label><input id="valShown" disabled></div>
-   <div><label for="valNew">Bugünkü gerçek değer (₺)</label><input id="valNew" inputmode="decimal" autocomplete="off"></div>
-   <button class="btn" type="submit">Güncelle</button>
-  </form>
-  <div id="adjList"></div>
- </section>
-</main>
-</div>
-
-<div class="view" data-view="gelir" hidden>
-<main class="wrap">
- <section>
-  <h2>Maaşlar</h2>
-  <p class="note" style="margin:0 0 8px">Her maaşın hangi aydan itibaren ne kadar olduğunu yaz. Zam alınca o ayla yeni tutarı ekle. Son tutardan sonra her yıl zam ayında otomatik zam eklenir, istemezsen oranı 0 yap.</p>
-  <div id="salList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-addsal>+ Maaş ekle</button></div>
- </section>
- <section>
-  <h2>İkramiyeler</h2>
-  <p class="note" style="margin:0 0 8px">Her yıl hangi ay kaç maaş ikramiye aldığını yaz. Tutar o ayın maaşıyla hesaplanır, yani zamdan sonraki ikramiye zamlı olur. İkramiye sadece "ikramiye alır" işaretli maaşlara göre hesaplanır.</p>
-  <div class="lst" id="bonList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="bonuses">+ İkramiye ekle</button></div>
- </section>
- <section>
-  <h2>Diğer aylık gelirler</h2>
-  <div class="lst" id="incList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="incomes">+ Gelir ekle</button></div>
- </section>
- <section>
-  <h2>Tek seferlik gelirler</h2>
-  <p class="note" style="margin:0 0 8px">Daire satışı gibi ileride bir kez gelecek paraları, o tarihte beklediğin tutarla yaz. Bu paranın tamamı o ay birikime eklenir.</p>
-  <div class="lst" id="lumpList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="lumps">+ Tek seferlik gelir ekle</button></div>
- </section>
- <section>
-  <details><summary id="planSum">Ay ay plan</summary><p class="note">Seçili orana göre her ayın maaşı, ikramiyesi ve planlanan birikimi.</p><div class="scroll"><table id="planTable"></table></div></details>
- </section>
-</main>
-</div>
-
-<div class="view" data-view="gider" hidden>
-<main class="wrap">
- <section>
-  <h2>Sabit giderler</h2>
-  <div class="lst" id="expList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="expenses">+ Gider ekle</button></div>
-  <div class="sum"><span id="expSumLbl">Toplam sabit gider</span><span id="expSum">0 ₺</span></div>
- </section>
- <section>
-  <h2>Krediler</h2>
-  <p class="note" style="margin:0 0 8px">Aylık taksiti, kalan taksit sayısını ve sıradaki taksidin ayını yaz. Banka uygulamasındaki faiz oranını ve kredi kapama tutarını da yazarsan, uygulama krediyi erken kapatmanın eksi bakiyeye ödemekten kârlı olup olmadığını hesaplar. Kredi bitince taksidi otomatik olarak borca, sonra birikime gider.</p>
-  <div class="lst" id="loanList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="loans">+ Kredi ekle</button></div>
- </section>
- <section>
-  <h2>Eksi bakiyeler</h2>
-  <p class="note" style="margin:0 0 8px">Hesaptaki güncel eksi tutarı ve aylık faizini yaz. Ödeme yaptıkça tutarı güncelle. Faiz için kredili mevduat hesabının yasal üst sınırı olan aylık %4,08'i koydum, bankanın oranı farklıysa düzelt. Faizi bankanın gösterdiği gibi yaz, üstüne binen %15 KKDF ve %15 BSMV'yi uygulama ekler.</p>
-  <div class="lst" id="debtList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="debts">+ Eksi bakiye ekle</button></div>
-  <div class="stat wide" style="margin-top:14px"><span id="remainLbl">Bu ay kalan</span><b id="remain">0 ₺</b><span id="remainSub"></span></div>
- </section>
-</main>
-</div>
-
-<div class="view" data-view="hedef" hidden>
-<main class="wrap">
- <section>
-  <h2>Hedef</h2>
-  <div class="lst" id="partList"></div>
-  <div class="acts"><button class="btn ghost sm" type="button" data-add="parts">+ Hedef kalemi ekle</button></div>
-  <div class="sum"><span>Hedefin toplam değeri</span><span id="goalSum">0 ₺</span></div>
-  <div class="grid" style="margin-top:14px">
-   <div><label for="startMonth">Başlangıç ayı</label><input type="month" id="startMonth"></div>
-   <div><label for="targetMonth">Hedef tarih</label><input type="month" id="targetMonth"></div>
-   <div style="grid-column:1/-1"><label for="startSavings">Başlarken elindeki birikim (₺)</label><input id="startSavings" inputmode="decimal" autocomplete="off"></div>
-  </div>
-  <div class="parts" id="parts"></div>
- </section>
- <section>
-  <h2>Yedek</h2>
-  <p class="note" style="margin:0" id="storeNote">Veriler bu telefonda tutulur. Safari'nin site verilerini silersen gider, arada bir yedek al.</p>
-  <div class="acts">
-   <button class="btn" type="button" id="dlBtn" hidden>Yedeği indir</button>
-   <button class="btn ghost" type="button" id="cpBtn">Yedeği kopyala</button>
-  </div>
-  <details>
-   <summary>Yedekten geri yükle</summary>
-   <p class="note">Yedek dosyasını seç ya da kopyaladığın yedeği aşağıya yapıştır.</p>
-   <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="margin:8px 0">
-   <textarea id="impText" placeholder="Yedeği buraya yapıştır"></textarea>
-   <div class="acts"><button class="btn" type="button" id="impBtn">Geri yükle</button></div>
+  <details data-d="why"><summary>Bu sonuç nasıl çıktı?</summary>
+   <div id="assess" style="margin-top:12px;font-size:15px"></div>
+   <p class="note">Maaş zamları ve ikramiyeler hesaba katılır. Giderler, girdiğin altı aylık tutarlarla hesaplanır, girmediğin dönemler son tutarla devam eder. Hedef fiyatları sabittir, değiştikçe Bilgilerim sekmesinden güncelle.</p>
+   <h3 class="h3">Ay ay plan</h3><div class="scroll"><table id="planTable"></table></div>
   </details>
-  <p class="note" style="margin-top:16px">Maaş zamları ve ikramiyeler hesaba katılır. Giderler ve hedef fiyatları bugünkü TL ile sabit kalır. Birikimin değeri değişirse Birikim sekmesinden güncellersin.</p>
  </section>
 </main>
 </div>
+
+<div class="view" data-view="kayit" hidden>
+<main class="wrap">
+ <section>
+  <h2 style="margin-bottom:4px">Kayıtlarım</h2>
+  <p class="note" style="margin:0 0 10px">Her ay kenara koyduğun parayı buraya yazarsın.</p>
+  <button class="btn" style="width:100%" type="button" data-rec="">+ Ay kaydet</button>
+  <div id="recs" style="margin-top:10px"></div>
+ </section>
+ <section id="adjSec"><h2>Değer değişimleri</h2><div id="adjList"></div></section>
+</main>
+</div>
+
+<div class="view" data-view="bilgi" hidden>
+<main class="wrap">
+ <section>
+  <h2 style="margin-bottom:4px">Bilgilerim</h2>
+  <p class="note" style="margin:0 0 4px">Değişen bir şey olunca ilgili başlığa dokun ve düzelt. Kendiliğinden kaydedilir.</p>
+
+  <details class="grp"><summary>Gelirlerim<span id="sGelir"></span></summary><div>
+   <h3>Maaşlar</h3>
+   <div id="salList"></div>
+   <button class="btn ghost sm" type="button" data-addsal>+ Maaş ekle</button>
+   <h3>Diğer aylık gelirler</h3>
+   <div class="lst" id="incList"></div>
+   <div class="acts"><button class="btn ghost sm" type="button" data-add="incomes">+ Gelir ekle</button></div>
+   <details class="more"><summary>İkramiyeler</summary>
+    <p class="note" style="margin:0 0 8px">Hangi ay kaç maaş ikramiye alıyorsun? Yarım maaş için 0,5 yaz.</p>
+    <div class="lst" id="bonList"></div>
+    <div class="acts"><button class="btn ghost sm" type="button" data-add="bonuses">+ İkramiye ekle</button></div></details>
+   <details class="more"><summary>Bir kez gelecek para (daire satışı gibi)</summary>
+    <div class="lst" id="lumpList"></div>
+    <div class="acts"><button class="btn ghost sm" type="button" data-add="lumps">+ Ekle</button></div></details>
+  </div></details>
+
+  <details class="grp"><summary>Aylık giderlerim<span id="sGider"></span></summary><div>
+   <p class="note" style="margin:0 0 8px">Kira, mutfak, fatura gibi, şu anki aylık tutarlarıyla. Zamlı tutarları &quot;Sonraki dönemler&quot;e altışar aylık yaz. Kredi taksitlerini buraya yazma, onların yeri Borçlarım.</p>
+   <div class="lst" id="expList"></div>
+   <div class="acts"><button class="btn ghost sm" type="button" data-add="expenses">+ Gider ekle</button></div>
+  </div></details>
+
+  <details class="grp"><summary>Borçlarım<span id="sBorc"></span></summary><div>
+   <h3>Krediler</h3>
+   <div class="lst" id="loanList"></div>
+   <div class="acts"><button class="btn ghost sm" type="button" data-add="loans">+ Kredi ekle</button></div>
+   <h3>Eksi bakiyeler</h3>
+   <div class="lst" id="debtList"></div>
+   <div class="acts"><button class="btn ghost sm" type="button" data-add="debts">+ Eksi bakiye ekle</button></div>
+  </div></details>
+
+  <details class="grp"><summary>Birikimim<span id="sBirikim"></span></summary><div>
+   <form id="valForm"><label for="valNew">Bugün elindeki toplam birikim (₺)</label>
+    <div style="display:flex;gap:8px"><input id="valNew" inputmode="decimal" autocomplete="off"><button class="btn" type="submit">Güncelle</button></div></form>
+   <p class="note">Paran altında ya da dövizdeyse değeri değiştikçe bugünkü toplamı yaz.</p>
+   <details class="more"><summary>Başlangıç bilgileri</summary><div class="grid">
+    <div><label for="startMonth">Başladığın ay</label><input type="month" id="startMonth"></div>
+    <div><label for="startSavings">O günkü birikim (₺)</label><input id="startSavings" inputmode="decimal" autocomplete="off"></div></div></details>
+  </div></details>
+
+  <details class="grp"><summary>Hedefim<span id="sHedef"></span></summary><div>
+   <p class="note" style="margin:0 0 8px">Ne almak istiyorsun, bugün kaç para? Tarih yazmana gerek yok, onu uygulama söylüyor.</p>
+   <div class="lst" id="partList"></div>
+   <div class="acts"><button class="btn ghost sm" type="button" data-add="parts">+ Hedef ekle</button></div>
+   <div class="parts" id="parts"></div>
+  </div></details>
+
+  <details class="grp"><summary>Yedek<span>Al / geri yükle</span></summary><div>
+   <p class="note" style="margin:0" id="storeNote">Bilgilerin sadece bu cihazdaki tarayıcıda durur. Tarayıcı verilerini silersen gider, arada bir yedek al.</p>
+   <div class="acts"><button class="btn" type="button" id="dlBtn">Yedeği indir</button><button class="btn ghost" type="button" id="cpBtn">Yedeği kopyala</button></div>
+   <details class="more"><summary>Yedekten geri yükle</summary>
+    <p class="note">Yedek dosyasını seç ya da kopyaladığın yedeği yapıştır.</p>
+    <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="margin:8px 0">
+    <textarea id="impText" placeholder="Yedeği buraya yapıştır"></textarea>
+    <div class="acts"><button class="btn" type="button" id="impBtn">Geri yükle</button></div></details>
+  </div></details>
+ </section>
+</main>
+</div>
+
+<dialog id="recDlg"><form id="actForm" novalidate>
+ <h2>Ay kaydı</h2>
+ <div><label for="actMonth">Hangi ay?</label><input type="month" id="actMonth"></div>
+ <div><label for="actAmount">Kenara ne kadar koydun? (₺)</label><input id="actAmount" inputmode="decimal" autocomplete="off"><p class="note" id="actHint"></p></div>
+ <div id="recDebts"></div>
+ <p class="err" id="recErr" role="alert"></p>
+ <div class="acts"><button class="btn" type="submit">Kaydet</button><button class="btn ghost" type="button" id="recCancel">Vazgeç</button></div>
+</form></dialog>
 
 <div class="importbar" id="importBar" hidden><div class="wrap"><b>Bağlantıdaki bilgiler eklensin mi?</b><p class="note" id="importTxt" style="color:inherit"></p><div class="acts"><button class="btn" type="button" id="importYes">Ekle</button><button class="btn ghost" type="button" id="importNo">Vazgeç</button></div></div></div>
 <nav class="nav" id="nav">
- <button type="button" data-view="ozet" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Özet</button>
- <button type="button" data-view="yol"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Yol</button>
- <button type="button" data-view="birikim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>Birikim</button>
- <button type="button" data-view="gelir"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Gelir</button>
- <button type="button" data-view="gider"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg>Gider</button>
- <button type="button" data-view="hedef"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Hedef</button>
+ <button type="button" data-view="ozet" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Ana sayfa</button>
+ <button type="button" data-view="kayit"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>Kayıtlarım</button>
+ <button type="button" data-view="bilgi"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Bilgilerim</button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
@@ -314,7 +300,12 @@ function salaryAt(sal,k){
  return v;
 }
 function salariesOf(st){return Array.isArray(st.salaries)?st.salaries:(st.salary?[Object.assign({name:'Maaş',bonus:true},st.salary)]:[])}
-function expAt(st,k){return sum(st.expenses)}
+// Giderler altı aylık dönemlerle girilir (Ocak-Haziran: 1, Temmuz-Aralık: 2).
+// Boş bırakılan dönem, ondan önceki son tutarla devam eder.
+function halfOf(k){const {y,m}=parseKey(k);return y+'-'+(m<=6?1:2)}
+function nextHalf(h){const [y,p]=h.split('-').map(Number);return p===1?y+'-2':(y+1)+'-1'}
+function expenseIn(x,h){let v=Number(x.amount)||0,best='';for(const p in x.periods||{})if(p<=h&&p>best){best=p;v=Number(x.periods[p])||0}return v}
+function expAt(st,k){const h=halfOf(k);return (st.expenses||[]).reduce((s,x)=>s+expenseIn(x,h),0)}
 function goalAt(st,k){return sum(st.goal&&st.goal.parts)}
 function lumpAt(st,k){return (st.lumps||[]).filter(l=>l.month===k).reduce((s,l)=>s+(Number(l.amount)||0),0)}
 // Interest the bank shows excludes KKDF (15%) and BSMV (15%), which are added on top.
@@ -490,7 +481,9 @@ function normalize(o){
  const rates={};if(o.rates&&typeof o.rates==='object')for(const y in o.rates){if(!/^\d{4}$/.test(y))continue;const r=o.rates[y]||{};const v={};for(const k of ['inf','house'])if(r[k]!==undefined&&r[k]!==null&&r[k]!==''&&isFinite(Number(r[k])))v[k]=Number(r[k]);if(Object.keys(v).length)rates[y]=v}
  const acts={};if(o.actuals&&typeof o.actuals==='object')for(const k in o.actuals)if(validKey(k)&&isFinite(Number(o.actuals[k])))acts[k]=Number(o.actuals[k]);
  return {v:1,sample:!!o.sample,updatedAt:Number(o.updatedAt)||0,rate:RATES.includes(Number(o.rate))?Number(o.rate):50,
-  incomes:arr(o.incomes),expenses:arr(o.expenses),goal:{parts:arr(o.goal&&o.goal.parts)},
+  incomes:arr(o.incomes),expenses:arr(o.expenses).map(x=>{const src=(o.expenses||[]).find(e=>e&&String(e.id)===x.id),ps={};
+   const sp=src&&src.periods;if(sp&&typeof sp==='object')for(const p in sp)if(/^\d{4}-[12]$/.test(p)&&isFinite(Number(sp[p])))ps[p]=Number(sp[p]);
+   x.periods=ps;return x}),goal:{parts:arr(o.goal&&o.goal.parts)},
   start:validKey(o.start)?o.start:b.start,target:validKey(o.target)?o.target:b.target,
   startSavings:Number(o.startSavings)||0,actuals:acts,adjustments:arr(o.adjustments),
   lumps:arr(o.lumps).filter(x=>x.month),rates,inflateExpenses:o.inflateExpenses!==false,
@@ -594,9 +587,6 @@ function sceneSVG(){
  </defs>
  <use href="#art" filter="url(#gray)" opacity=".38"/>
  <use href="#art" clip-path="url(#fillClip)"/>
- <rect id="band" x="0" y="260" width="400" height="0" fill="#b8321f" opacity=".28"/>
- <line id="planLine" x1="0" x2="400" y1="260" y2="260" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="7 5"/>
- <g id="planTag"><rect id="planTagBg" x="4" y="0" width="0" height="17" rx="4" fill="#14211f" opacity=".75"/><text id="planTagTx" x="10" y="12" font-family="Inter,sans-serif" font-size="10.5" fill="#fff"></text></g>
  </svg>`;
 }
 $('scene').innerHTML=sceneSVG();
@@ -618,200 +608,176 @@ function lumpHTML(){return (st.lumps||[]).map(x=>`<div class="li part" data-key=
   <button class="x" type="button" data-del aria-label="Sil">×</button>
   <input type="month" aria-label="Ay" data-f="lmonth" value="${esc(x.month||'')}"></div>`).join('')||'<p class="note">Henüz yok.</p>'}
 const monthOpts=sel=>MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${m}</option>`).join('');
-function salHTML(){return st.salaries.map((sl,si)=>`<div class="card" data-sal="${esc(sl.id)}">
-  <div class="li sal"><input aria-label="Maaş adı" data-sf="name" value="${esc(sl.name)}" placeholder="Maaş ${si+1}"><span></span><button class="x" type="button" data-delsal aria-label="Bu maaşı sil">×</button></div>
-  ${sl.entries.slice().sort((a,b)=>diffMonths(b.from,a.from)).map(x=>`<div class="li sal" data-key="salent" data-sal="${esc(sl.id)}" data-id="${esc(x.id)}">
-   <input type="month" aria-label="Başladığı ay" data-f="from" value="${esc(x.from)}">
-   <input aria-label="Tutar" data-f="amount" inputmode="decimal" value="${x.amount?esc(fmtN(x.amount)):''}" placeholder="Tutar ₺">
-   <button class="x" type="button" data-del aria-label="Sil">×</button></div>`).join('')}
-  <div class="acts" style="margin:0 0 10px"><button class="btn ghost sm" type="button" data-addent>+ Yeni tutar (zam)</button></div>
-  <div class="grid">
-   <div><label>Yıllık zam ayı</label><select data-sf="raiseMonth">${monthOpts(sl.raiseMonth)}</select></div>
-   <div><label>Yıllık zam (%)</label><input data-sf="raisePct" inputmode="decimal" value="${esc(String(sl.raisePct).replace('.',','))}"></div>
-  </div>
-  <div style="margin-top:8px"><label>Son maaş ayı (boş bırakırsan devam eder)</label><input type="month" data-sf="end" value="${esc(sl.end||'')}"></div>
-  <label class="chk"><input type="checkbox" data-sf="bonus"${sl.bonus?' checked':''}> İkramiye alır</label>
- </div>`).join('')||'<p class="note">Henüz maaş yok.</p>'}
-function loanHTML(r){return st.loans.map(x=>{const last=loanLast(x);const am=loanAmort(x);const end=r&&r.loanEnd[x.id];
- const info=am?`Faiziyle takip ediliyor. Kalan borç ${fmt(loanBal(x,r?addMonths(st.start,r.elapsed):st.start,false))}${x.balance===null?' (taksitlerden tahmin)':''}. Bu planla ${end?mName(end)+' ayında kapanıyor':'kapanıyor'}${end&&last&&diffMonths(end,last)>0?`, normalden ${diffMonths(end,last)} ay erken`:''}.`
-  :(last?`Son taksit ${mName(last)} · Kalan toplam ${fmt((Number(x.payment)||0)*(Number(x.months)||0))}. Faizini yazarsan erken kapatma da hesaplanır.`:'Taksit sayısını yaz.');
- return `<div class="li loan" data-key="loans" data-id="${esc(x.id)}">
-  <input aria-label="Kredi adı" data-f="name" value="${esc(x.name)}" placeholder="Kredi adı">
-  <button class="x" type="button" data-del aria-label="Sil">×</button>
-  <div><label>Aylık taksit</label><input data-f="payment" inputmode="decimal" value="${x.payment?esc(fmtN(x.payment)):''}" placeholder="₺"></div>
-  <div class="c2"><label>Kalan taksit sayısı</label><input data-f="months" inputmode="numeric" value="${x.months||''}"></div>
-  <div><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${x.rate?esc(String(x.rate).replace('.',',')):''}" placeholder="boş"></div>
-  <div class="c2"><label>Kapama tutarı</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="bilmiyorsan boş"></div>
-  <div class="full"><label>Sıradaki taksit ayı</label><input type="month" data-f="first" value="${esc(x.first||'')}"></div>
-  <p class="note full">${esc(info)}</p></div>`}).join('')||'<p class="note">Kredi yok.</p>'}
-function debtHTML(){return st.debts.map(x=>`<div class="li debt" data-key="debts" data-id="${esc(x.id)}">
-  <input aria-label="Ad" data-f="name" value="${esc(x.name)}" placeholder="ör. Kredili hesap">
-  <button class="x" type="button" data-del aria-label="Sil">×</button>
-  <div><label>Güncel eksi tutar</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="₺"></div>
-  <div class="c2"><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${esc(String(x.rate).replace('.',','))}"></div>
-  <p class="note full">${x.balance>0?`Vergilerle ayda yaklaşık ${fmt(x.balance*(Number(x.rate)||0)*TAX/100)} faiz işliyor.`:'Kapandı.'}</p></div>`).join('')||'<p class="note">Eksi bakiye yok.</p>'}
 function bonHTML(){return st.bonuses.map(x=>`<div class="li bon" data-key="bonuses" data-id="${esc(x.id)}">
   <select aria-label="Ay" data-f="month">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===x.month?' selected':''}>${m}</option>`).join('')}</select>
   <input aria-label="Kaç maaş" data-f="mult" inputmode="decimal" value="${x.mult?esc(String(x.mult).replace('.',',')):''}" placeholder="Kaç maaş">
   <button class="x" type="button" data-del aria-label="Sil">×</button></div>`).join('')||'<p class="note">İkramiye yok.</p>'}
-function stat(label,val,c,wide){return `<div class="stat${wide?' wide':''}"><span>${label}</span><b class="${c||''}">${val}</b></div>`}
+// "Ayrıntı" bölümleri liste yeniden çizilince kapanmasın
+const openD=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k&&e.target.isConnected){if(e.target.open)openD.add(k);else openD.delete(k)}},true);
+const more=(key,title,body)=>`<details class="more" data-d="${esc(key)}"${openD.has(key)?' open':''}><summary>${title}</summary>${body}</details>`;
+const pctTx=v=>String(v).replace('.',',');
+const halfName=h=>{const [y,p]=h.split('-');return y+(p==='1'?' Ocak – Haziran':' Temmuz – Aralık')};
+function expHTML(){const cur=halfOf(today());return st.expenses.map(x=>{
+  const ps=x.periods||{},last=Object.keys(ps).sort().pop()||'',hs=[];let h=nextHalf(cur);
+  // en az 4 dönem, doldurdukça sonrası da açılır
+  while(hs.length<4||(last&&hs[hs.length-2]<=last)){hs.push(h);h=nextHalf(h)}
+  const now=expenseIn(x,cur),n=hs.filter(p=>p in ps).length;
+  return `<div class="li" data-key="expenses" data-id="${esc(x.id)}">
+  <input aria-label="Ad" data-f="name" value="${esc(x.name)}" placeholder="Ad">
+  <input aria-label="Şu anki aylık tutar" data-f="amount" inputmode="decimal" value="${now?esc(fmtN(now)):''}" placeholder="Tutar ₺">
+  <button class="x" type="button" data-del aria-label="Sil">×</button>
+  <div class="full">${more('exp-'+x.id,'Sonraki dönemler'+(n?` (${n} dönem girildi)`:''),hs.map(p=>`<div class="half"><label for="p-${esc(x.id)}-${p}">${halfName(p)}</label><input id="p-${esc(x.id)}-${p}" data-f="per" data-p="${p}" inputmode="decimal" autocomplete="off" value="${p in ps?esc(fmtN(ps[p])):''}" placeholder="${esc(fmtN(expenseIn(x,p)))}"></div>`).join('')+'<p class="note">Aylık tutarı yaz. Boş bıraktığın dönem, önceki tutarla devam eder.</p>')}</div></div>`}).join('')||'<p class="note">Henüz yok.</p>'}
+function salHTML(){return st.salaries.map((sl,si)=>`<div class="card" data-sal="${esc(sl.id)}">
+  <div class="li sal"><input aria-label="Maaş adı" data-sf="name" value="${esc(sl.name)}" placeholder="Maaş ${si+1}"><span></span><button class="x" type="button" data-delsal aria-label="Bu maaşı sil">×</button></div>
+  <label>Hangi aydan beri, ne kadar?</label>
+  ${sl.entries.slice().sort((a,b)=>diffMonths(b.from,a.from)).map(x=>`<div class="li sal" data-key="salent" data-sal="${esc(sl.id)}" data-id="${esc(x.id)}">
+   <input type="month" aria-label="Başladığı ay" data-f="from" value="${esc(x.from)}">
+   <input aria-label="Tutar" data-f="amount" inputmode="decimal" value="${x.amount?esc(fmtN(x.amount)):''}" placeholder="Tutar ₺">
+   <button class="x" type="button" data-del aria-label="Sil">×</button></div>`).join('')}
+  <button class="btn ghost sm" type="button" data-addent>Zam aldım</button>
+  ${more('sal-'+sl.id,'Ayrıntı: yıllık zam, ikramiye, bitiş',`<div class="grid">
+   <div><label>Yıllık zam ayı</label><select data-sf="raiseMonth">${monthOpts(sl.raiseMonth)}</select></div>
+   <div><label>Beklenen zam (%)</label><input data-sf="raisePct" inputmode="decimal" value="${esc(pctTx(sl.raisePct))}"></div></div>
+  <div style="margin-top:8px"><label>Son maaş ayı (devam edecekse boş bırak)</label><input type="month" data-sf="end" value="${esc(sl.end||'')}"></div>
+  <label class="chk"><input type="checkbox" data-sf="bonus"${sl.bonus?' checked':''}> Bu maaşa ikramiye veriliyor</label>`)}
+ </div>`).join('')||'<p class="note">Henüz maaş yok.</p>'}
+function loanHTML(r){return st.loans.map(x=>{const last=loanLast(x),am=loanAmort(x),end=r.loanEnd[x.id];
+ const early=am&&end&&last?diffMonths(end,last):0;
+ const info=!last?'Kalan taksit sayısını yaz.':am?(end?`Bu gidişle ${mName(end)} ayında kapanıyor${early>0?`, ${early} ay erken`:''}.`:'Kapandı.'):`Son taksit ${mName(last)}.`;
+ return `<div class="li loan" data-key="loans" data-id="${esc(x.id)}">
+  <input aria-label="Kredi adı" data-f="name" value="${esc(x.name)}" placeholder="Kredi adı">
+  <button class="x" type="button" data-del aria-label="Sil">×</button>
+  <div><label>Aylık taksit</label><input data-f="payment" inputmode="decimal" value="${x.payment?esc(fmtN(x.payment)):''}" placeholder="₺"></div>
+  <div class="c2"><label>Kaç taksit kaldı?</label><input data-f="months" inputmode="numeric" value="${x.months||''}"></div>
+  <div class="full"><label>Bu taksitlerin ilki hangi ay?</label><input type="month" data-f="first" value="${esc(x.first||'')}"></div>
+  <p class="note full">${esc(info)}</p>
+  <div class="full">${more('loan-'+x.id,'Erken kapatmayı da hesapla (isteğe bağlı)',`<div class="grid">
+   <div><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${x.rate?esc(pctTx(x.rate)):''}" placeholder="boş"></div>
+   <div><label>Kapama tutarı</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="bilmiyorsan boş"></div></div>
+   <p class="note">İkisi de banka uygulamasında yazar. Girersen, krediyi erken kapatmak kârlıysa aylık planına eklenir.</p>`)}</div></div>`}).join('')||'<p class="note">Kredi yok.</p>'}
+function debtHTML(){return st.debts.map(x=>`<div class="li debt" data-key="debts" data-id="${esc(x.id)}">
+  <input aria-label="Ad" data-f="name" value="${esc(x.name)}" placeholder="ör. Kredili hesap">
+  <button class="x" type="button" data-del aria-label="Sil">×</button>
+  <div><label>Şu an ne kadar eksi?</label><input data-f="balance" inputmode="decimal" value="${x.balance?esc(fmtN(x.balance)):''}" placeholder="₺"></div>
+  <div class="c2"><label>Aylık faiz (%)</label><input data-f="rate" inputmode="decimal" value="${esc(pctTx(x.rate))}"></div>
+  <p class="note full">${x.balance>0?`Ayda yaklaşık ${fmt(x.balance*(Number(x.rate)||0)*TAX/100)} faiz ödüyorsun (vergiler dahil).`:'Borç yok.'}</p></div>`).join('')||'<p class="note">Eksi bakiye yok.</p>'}
+
+/* Hedef tarih artık girilmiyor: hesap 30 yıl ileriye kadar yapılıp ulaşma ayı bulunuyor.
+   Eski kayıttaki hedef tarih (st.target) silinmiyor, sadece kullanılmıyor. */
+function run(rate){
+ const r=calc(Object.assign({},st,{target:addMonths(today(),360)}),rate,today());
+ r.shortMonths=r.fwd.slice(0,r.reachIdx>=0?r.reachIdx+1:60).filter(x=>x.short>0.5).length;
+ return r}
+function span(n){if(n<=0)return 'bu ay';const y=Math.floor(n/12),m=n%12;return [y?y+' yıl':'',m?m+' ay':''].filter(Boolean).join(' ')+' sonra'}
+const shortM=k=>{const {y,m}=parseKey(k);return MONTHS[m-1].slice(0,3)+' '+y};
+const has=k=>Object.prototype.hasOwnProperty.call(st.actuals,k);
+const hasIncome=()=>st.salaries.some(x=>x.entries.some(e=>e.amount>0))||sum(st.incomes)>0;
+// Ayın ilk 10 günü geçen ay hâlâ girilmemişse onu sor, yoksa bu ayı
+function recMonth(){const t=today(),p=addMonths(t,-1);return new Date().getDate()<=10&&diffMonths(st.start,p)>=0&&!has(p)?p:t}
 
 function render(){
- const ae0=document.activeElement;
- const t=today(),r=calc(st,st.rate,t);
- // tabs
- $('tabs').innerHTML=$('tabs2').innerHTML=RATES.map(x=>`<button role="tab" type="button" data-rate="${x}" aria-selected="${x===st.rate}">%${x}</button>`).join('');
- // hero
- const p=Math.max(0,Math.min(1,r.progress)),pp=Math.max(0,Math.min(1,r.planProgress));
- $('pct').textContent='%'+(r.progress*100).toLocaleString('tr-TR',{maximumFractionDigits:1});
- $('pctSub').innerHTML='hedefin tamamlandı'+(st.sample?'<span class="sample">Örnek rakamlar</span>':'');
- $('nowVal').textContent=fmt(r.realNow);
+ const t=today(),r=run(st.rate);
+ let top='Bu gidişle hedefine ulaşacağın tarih',big='',sub='';
+ if(!r.goal){top='Önce hedefini yaz';big='Hedefin ne?';sub='Bilgilerim sekmesinde Hedefim başlığına dokun.'}
+ else if(r.reached){top='Tebrikler';big='Hedefine ulaştın';sub=''}
+ else if(!hasIncome()){top='Tarihi söyleyebilmem için';big='Gelirini yaz';sub='Bilgilerim sekmesinde Gelirlerim başlığına dokun.'}
+ else if(r.reachKey){big=mName(r.reachKey);sub=span(diffMonths(t,r.reachKey))}
+ else{top='Bu gidişle';big='Hedefe ulaşılmıyor';sub=r.debtNow>0.5&&!r.debtFreeKey?'Borcun faizi ödediğinden hızlı büyüyor.':'Giderlerden sonra yeterince para kalmıyor.'}
+ const debt=r.debtNow>0.5||r.loansEndKey;
+ if(debt&&r.allFreeKey)sub+=(sub?' · ':'')+'borçların biter: '+mName(r.allFreeKey);
+ $('ansTop').textContent=top;$('ansBig').textContent=big;$('ansSub').textContent=sub;
+ const p=Math.max(0,Math.min(1,r.progress)),H=260;
+ $('fillRect').setAttribute('y',H*(1-p));$('fillRect').setAttribute('height',H*p);
+ $('progBar').style.width=p*100+'%';
+ $('nowVal').textContent=`Biriken ${fmt(r.realNow)} (%${(r.progress*100).toLocaleString('tr-TR',{maximumFractionDigits:1})})`;
  $('goalVal').textContent='Hedef '+fmt(r.goal);
- const H=260,yA=H*(1-p),yP=H*(1-pp);
- $('fillRect').setAttribute('y',yA);$('fillRect').setAttribute('height',H-yA);
- const band=$('band');
- const bh=r.devNow?Math.max(3,Math.abs(yA-yP)):0;band.setAttribute('y',Math.min(yA,yP)-(bh>Math.abs(yA-yP)?bh-Math.abs(yA-yP):0));band.setAttribute('height',bh);
- band.setAttribute('fill',r.devNow<0?'#b8321f':'#2f9d45');
- const pl=$('planLine');pl.setAttribute('y1',yP);pl.setAttribute('y2',yP);
- const tag=`%${st.rate} planı: ${fmt(r.plannedNow)}`;
- const ty=Math.max(2,Math.min(H-19,yP-19));
- $('planTagTx').textContent=tag;$('planTagTx').setAttribute('y',ty+12.5);
- $('planTagBg').setAttribute('y',ty);$('planTagBg').setAttribute('width',tag.length*5.9+12);
- $('legend').textContent=r.elapsed===0?'Kesikli çizgi seçili plana göre şu an olman gereken yeri gösterir.':
-  (r.devNow<0?`Kesikli çizgi planda olman gereken yer. Kırmızı bant ${fmt(-r.devNow)} geride olduğunu gösterir.`:
-   r.devNow>0?`Kesikli çizgi planda olman gereken yer. Yeşil bant ${fmt(r.devNow)} önde olduğunu gösterir.`:'Tam planda gidiyorsun.');
- // summary
- $('ozetTitle').textContent=`%${st.rate} ile, hedef tarih ${mName(st.target)}`;
- const reachTxt=r.reached?'Ulaştın':r.reachKey?mName(r.reachKey):'—';
- $('stats').innerHTML=
-  stat('Hedef tarihte birikimin',fmt(r.projFinal))+
-  stat(r.gapFinal>=0?'Hedefin üstünde':'Hedefe eksik',fmt(Math.abs(r.gapFinal)),r.gapFinal>=0?'pos':'neg')+
-  stat('Hedefe ulaşma',reachTxt,(r.reachKey&&diffMonths(r.reachKey,st.target)>=0||r.reached?'pos':'neg'))+
-  stat('Borçlar biter',debtTxt(r))+
-  stat('Plandan sapma',sign(r.devNow),cls(r.devNow),true);
- const nw=r.now;
- $('brief').textContent=nw?`${mName(nw.key)}: `+[nw.loan?`kredi taksitlerine ${fmt(nw.loan)}`:'',nw.toDebt?`eksi bakiyelere ${fmt(nw.toDebt)}`:'',`birikime ${fmt(nw.toSave)}`].filter(Boolean).join(', ')+'. Ayrıntısı Yol sekmesinde.':'';
- $('bStats').innerHTML=
-  stat((r.now?mName(r.now.key):'Bu ay')+' planlanan',fmt(r.now?r.now.toSave:0))+
-  stat('Plandan sapma',sign(r.devNow),cls(r.devNow))+
-  stat('Bugüne kadar plan',fmt(r.plannedNow))+
-  stat('Bugüne kadar birikim',fmt(r.realNow));
- $('rowsTitle').textContent=`%${st.rate} planı ve gerçekleşen`;
- $('expSum').textContent=fmt(r.now?r.now.exp:sum(st.expenses));
- renderRoad(r);
-
+ $('sampleBox').hidden=!st.sample;
  let w='';
- if(!st.salaries.some(x=>x.entries.length)&&!sum(st.incomes))w='Maaşını henüz girmedin. Gelir sekmesinden ekleyebilirsin.';
- else if(r.shortMonths)w=`${r.shortMonths} ayda gelir giderleri ve taksitleri karşılamıyor. Bu açık eksi bakiyeye eklenmiş sayılıyor.`;
- else if(r.debtNow>0.5&&!r.debtFreeKey)w='Bu oranla eksi bakiyeler kapanmıyor, faiz ödediğinden hızlı büyüyor. Daha yüksek bir oran seç.';
- else if(r.N===0)w='Hedef tarih başlangıç ayından önce. Hedef bölümünden tarihleri düzelt.';
+ if(r.shortMonths)w=`${r.shortMonths} ayda gelirin gider ve taksitlere yetmiyor. Eksik kalan kısım borca eklenmiş sayılıyor.`;
+ else if(r.debtNow>0.5&&!r.debtFreeKey)w='Bu yüzdeyle borcun kapanmıyor. Aşağıdan daha yüksek bir yüzde seç.';
  $('warn').innerHTML=w?`<div class="warn">${w}</div>`:'';
- // parts coverage
+ $('tabs').innerHTML=RATES.map(x=>{const q=x===st.rate?r:run(x);return `<button type="button" data-rate="${x}" aria-pressed="${x===st.rate}" aria-selected="${x===st.rate}">%${x}<small>${q.reached?'Tamam':q.reachKey?shortM(q.reachKey):'—'}</small></button>`}).join('');
+ renderPay(r);renderRoad(r);renderWhy(r);renderRecs(r);
+ const rk=recMonth();
+ $('recBtn').textContent=has(rk)?`${mName(rk)} kaydedildi ✓ Düzelt`:`${mName(rk)} kaydını gir`;
+ $('recBtn').className='btn'+(has(rk)?' ghost':'');
+ // bilgilerim
+ const mi=monthInfo(st,t),owe=r.debtNow+r.loanLeft;
+ $('sGelir').textContent='ayda '+fmt(mi.salary+mi.other);
+ $('sGider').textContent='ayda '+fmt(mi.exp);
+ $('sBorc').textContent=owe>0.5?'kalan '+fmt(owe):'yok';
+ $('sBirikim').textContent=fmt(r.realNow);
+ $('sHedef').textContent=fmt(r.goal);
  let acc=0;
- $('parts').innerHTML='<h3 style="font-size:17px;margin:6px 0 0">Birikimin neye yetiyor?</h3>'+st.goal.parts.map(x=>{
-  const a=Number(x.amount)||0;const cov=a>0?Math.max(0,Math.min(1,(r.realNow-acc)/a)):0;acc+=a;
-  return `<div class="part"><span>${esc(x.name||'Kalem')}</span><span>%${Math.round(cov*100)} · ${fmt(a)}</span><div class="bar"><i style="width:${cov*100}%"></i></div></div>`}).join('')+
-  '<p class="note">Birikim yukarıdaki sırayla kalemlere dağıtılmış gibi gösterilir.</p>';
- // actual rows
- const extra=Object.keys(st.actuals).filter(k=>validKey(k)&&!r.rows.some(x=>x.key===k)).sort();
- let html='<thead><tr><th>Ay</th><th>Plan</th><th>Gerçek</th><th>Fark</th><th>Toplam fark</th><th></th></tr></thead><tbody>';
- html+=r.rows.slice().reverse().map(x=>`<tr><td>${mName(x.key)}</td><td>${fmtN(x.planned)}</td><td>${x.actual===null?'<span style="color:var(--mute)">girilmedi</span>':fmtN(x.actual)}</td><td class="${cls(x.diff)}">${sign(x.diff)}</td><td class="${cls(x.cum)}">${sign(x.cum)}</td><td>${x.actual===null?'':`<button class="x" style="min-height:34px;width:34px;font-size:16px" type="button" data-delact="${x.key}" aria-label="${mName(x.key)} girişini sil">×</button>`}</td></tr>`).join('');
- html+=extra.map(k=>`<tr><td>${mName(k)}</td><td>—</td><td>${fmtN(st.actuals[k])}</td><td>—</td><td>—</td><td><button class="x" style="min-height:34px;width:34px;font-size:16px" type="button" data-delact="${k}" aria-label="Sil">×</button></td></tr>`).join('');
- if(!r.rows.length&&!extra.length)html+=`<tr><td colspan="6" style="text-align:left;color:var(--mute);white-space:normal">Henüz giriş yok. ${r.nextKey?mName(r.nextKey)+' için plan: '+fmt(r.plan[r.elapsed].plan):''}</td></tr>`;
- html+='</tbody>';
- if(r.adjSum)html+=`<tfoot><tr><td colspan="4" style="text-align:left">Değer değişimi (altın vb.)</td><td class="${cls(r.adjSum)}">${sign(r.adjSum)}</td><td></td></tr></tfoot>`;
- $('rows').innerHTML=html;
- if(!$('actMonth').value)$('actMonth').value=t;
- // value
- $('valShown').value=fmt(r.realNow);
- $('adjList').innerHTML=st.adjustments.length?'<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Tarih</th><th>Değer değişimi</th><th></th></tr></thead><tbody>'+
-  st.adjustments.slice().reverse().map(a=>`<tr><td>${esc(a.date||'')}</td><td class="${cls(a.amount)}">${sign(a.amount)}</td><td><button class="x" style="min-height:34px;width:34px;font-size:16px" type="button" data-deladj="${esc(a.id)}" aria-label="Sil">×</button></td></tr>`).join('')+'</tbody></table></div>':'';
- // lists (only rebuild when not editing inside them)
+ $('parts').innerHTML=st.goal.parts.some(x=>x.amount>0)?'<h3>Birikimin neye yetiyor?</h3>'+st.goal.parts.map(x=>{
+  const a=Number(x.amount)||0,cov=a>0?Math.max(0,Math.min(1,(r.realNow-acc)/a)):0;acc+=a;
+  return `<div class="part"><span>${esc(x.name||'Hedef')}</span><span>%${Math.round(cov*100)}</span><div class="bar"><i style="width:${cov*100}%"></i></div></div>`}).join(''):'';
  const ae=document.activeElement;
  if(!(ae&&ae.closest&&ae.closest('#incList,#expList,#partList,#salList,#bonList,#lumpList,#loanList,#debtList'))){
-  $('salList').innerHTML=salHTML();
-  $('loanList').innerHTML=loanHTML(r);
-  $('debtList').innerHTML=debtHTML();
-  $('bonList').innerHTML=bonHTML();
-  $('incList').innerHTML=rowsHTML(st.incomes,'incomes');
-  $('expList').innerHTML=rowsHTML(st.expenses,'expenses');
-  $('partList').innerHTML=partHTML();
-  $('lumpList').innerHTML=lumpHTML();
+  $('salList').innerHTML=salHTML();$('loanList').innerHTML=loanHTML(r);$('debtList').innerHTML=debtHTML();$('bonList').innerHTML=bonHTML();
+  $('incList').innerHTML=rowsHTML(st.incomes,'incomes');$('expList').innerHTML=expHTML();$('partList').innerHTML=partHTML();$('lumpList').innerHTML=lumpHTML();
  }
- const c=r.now||monthInfo(st,t);
- $('remainLbl').textContent=mName(c.key)+' için gider ve taksitlerden sonra kalan';
- $('remain').textContent=fmt(c.remain);$('remain').className=c.remain<0?'neg':'';
- $('remainSub').textContent=`Gelir ${fmt(c.income)} · Sabit gider ${fmt(c.exp)} · Kredi taksitleri ${fmt(c.loan)}`;
- $('planSum').textContent=`Ay ay plan (%${st.rate})`;
- $('planTable').innerHTML='<thead><tr><th>Ay</th><th>Gelir</th><th>Gider ve taksit</th><th>Borca</th><th>Birikime</th><th>Toplam birikim</th></tr></thead><tbody>'+
-  (()=>{let acc=r.s0;return r.plan.map(x=>{acc+=x.toSave;return `<tr><td>${mName(x.key)}</td><td>${fmtN(x.income+x.lump)}</td><td class="${x.remain<0?'neg':''}">${fmtN(x.exp+x.loan)}</td><td>${x.toDebt?fmtN(x.toDebt):'—'}</td><td>${fmtN(x.toSave)}</td><td>${fmtN(acc)}</td></tr>`}).join('')})()+'</tbody>';
- $('goalSum').textContent=fmt(r.goal);
+ if(ae!==$('valNew'))$('valNew').value=r.realNow?fmtN(r.realNow):'';
  if(ae!==$('startMonth'))$('startMonth').value=st.start;
- if(ae!==$('targetMonth'))$('targetMonth').value=st.target;
  if(ae!==$('startSavings'))$('startSavings').value=st.startSavings?fmtN(st.startSavings):'';
 }
-
-function debtTxt(r){if(r.debtNow<=0.5&&!r.loansEndKey)return 'Borç yok';return r.allFreeKey?mName(r.allFreeKey):'Kapanmıyor'}
-function line(n,v,sub){return `<div class="part"><span>${n}${sub?`<br><small style="color:var(--mute)">${sub}</small>`:''}</span><span><b>${v}</b></span></div>`}
-function renderRoad(r){
- const rt=st.rate,nw=r.now;
- $('durTitle').textContent=`Durum değerlendirmesi (%${rt})`;
- const P=[];
- if(r.debtNow>0.5||r.interestNow>0.5)P.push((r.debtNow>0.5?`Şu an ${fmt(r.debtNow)} eksi bakiyen var. `:'')+`Borçların için vergilerle birlikte ayda yaklaşık ${fmt(r.interestNow)} faiz işliyor. Bu yüzden ayırdığın para önce, faizi en yüksek olandan başlayarak borçlara gidiyor.`);
- if(r.loanLeft>0)P.push(`Kredilerde yaklaşık ${fmt(r.loanLeft)} borç kaldı. Bu planla son kredi ${mName(r.loansEndKey)} ayında kapanıyor, sonrasında taksitlere giden para da borca ve birikime kalıyor.`);
- const ord=[...st.debts.map((d,i)=>({n:d.name||'Eksi bakiye',rt:Number(d.rate)||0,b:r.curBal.debts[i]})),...st.loans.map((l,i)=>({n:l.name||'Kredi',rt:loanAmort(l)?Number(l.rate):0,b:r.curBal.loans[i],am:loanAmort(l)}))].filter(x=>x.b>0.5&&x.rt>0).sort((a,b)=>b.rt-a.rt||a.b-b.b);
- if(ord.length>1)P.push(`Fazladan ödemeyi faizi en yüksekten başlayarak bu sırayla yap: ${ord.map(x=>`${x.n} (%${String(x.rt).replace('.',',')})`).join(', ')}.`+(st.loans.some(l=>!loanAmort(l)&&loanLast(l))?' Faizini yazmadığın krediler sadece taksitle ödeniyor.':''));
- if(r.debtNow>0.5)P.push(r.debtFreeKey?`Bu oranla eksi bakiyeler ${mName(r.debtFreeKey)} ayında kapanıyor${r.saveStartKey?`, birikim ${mName(r.saveStartKey)} ayında başlıyor`:''}.`:'Bu oranla eksi bakiyeler kapanmıyor, faiz ödediğinden hızlı büyüyor.');
- if(r.allFreeKey)P.push(`${mName(r.allFreeKey)} ayından itibaren hiç borcun kalmıyor.`);
- if(r.goal>0)P.push(r.reached?'Hedefe ulaştın.':r.reachKey?`Hedefe ${mName(r.reachKey)} ayında ulaşıyorsun. Hedef tarihte birikimin ${fmt(r.projFinal)} oluyor, hedefin ${r.gapFinal>=0?fmt(r.gapFinal)+' üstünde':fmt(-r.gapFinal)+' altında'}.`:'Bu oranla hedefe ulaşılmıyor.');
- if(r.elapsed>0){const dd=r.planDebtNow-r.debtNow;P.push(`Plana göre birikimde ${r.devNow>=0?fmt(r.devNow)+' öndesin':fmt(-r.devNow)+' geridesin'}`+(r.debtNow+r.planDebtNow>0?`, eksi bakiyede ${dd>=0?fmt(dd)+' öndesin':fmt(-dd)+' geridesin'}`:'')+'.')}
- const fw0=r.fwd[0]&&r.fwd[0].key;
- for(const sl of st.salaries){if(!sl.end||!fw0||diffMonths(fw0,sl.end)<0)continue;
-  const v=salaryAt(sl,sl.end);let t=`${sl.name||'Maaş'} ${mName(sl.end)} ayında bitiyor, sonrasında gelir ayda ${fmt(v)} azalıyor.`;
-  if(r.debtNow>0.5){const ok=RATES.find(x=>{const q=x===rt?r:calc(st,x,today());return q.debtFreeKey&&diffMonths(q.debtFreeKey,sl.end)>=0});
-   if(r.debtFreeKey&&diffMonths(r.debtFreeKey,sl.end)>=0)t+=' Seçtiğin oranla eksi bakiyeler bu maaş bitmeden kapanıyor.';
-   else if(ok)t+=` Eksi bakiyeleri bu maaş bitmeden kapatmak için en az %${ok} seçmen gerekiyor. Maaş bitince oranı düşürebilirsin.`;
-   else{const q=calc(st,80,today());t+=` Hiçbir oranla eksi bakiyeler bu maaş bitmeden kapanmıyor. %80 ile ${q.debtFreeKey?mName(q.debtFreeKey)+' ayında':'bile'} kapanıyor.`}}
-  P.push(t)}
- const hi=calc(st,80,today());
- if(rt<80&&r.debtNow>0.5&&hi.debtFreeKey&&(!r.debtFreeKey||diffMonths(hi.debtFreeKey,r.debtFreeKey)>=2))P.push(`%80 seçersen eksi bakiyeler ${mName(hi.debtFreeKey)} ayında kapanır${r.debtFreeKey?`, ${diffMonths(hi.debtFreeKey,r.debtFreeKey)} ay daha erken`:''}. Faizi yüksek borçta kısa süre sıkı gitmek genelde daha ucuza gelir.`);
- if(st.debts.some(d=>d.balance>0&&!(Number(d.rate)>0)))P.push('Bazı eksi bakiyelerin faiz oranı boş. Oranı yazarsan öneri daha doğru olur.');
- if(r.shortMonths)P.push(`${r.shortMonths} ayda gelir giderleri ve taksitleri karşılamıyor. Bu açık eksi bakiyeye eklenmiş sayılıyor.`);
- $('assess').innerHTML=P.map(x=>`<p>${esc(x)}</p>`).join('')||'<p>Gelir ve giderlerini girince değerlendirme burada çıkar.</p>';
- // this month
- $('payTitle').textContent=nw?`${mName(nw.key)} için öneri`:'Bu ay';
- let h='';
- if(nw){
-  h+=line('Gelir',fmt(nw.income+nw.lump),[nw.salary?`maaş ${fmt(nw.salary)}`:'',nw.bonus?`ikramiye ${fmt(nw.bonus)}`:'',nw.other?`diğer ${fmt(nw.other)}`:'',nw.lump?`tek seferlik ${fmt(nw.lump)}`:''].filter(Boolean).join(' · '));
-  h+=line('Sabit giderler',fmt(nw.exp));
-  for(const l of st.loans){const am=loanAmort(l);const due=am?(nw.due[l.id]||0):(loanActive(l,nw.key)?Number(l.payment)||0:0);const ex=nw.pay[l.id]||0;if(!due&&!ex)continue;
-   h+=line(esc(l.name||'Kredi'),fmt(due+ex),ex?`taksit ${fmt(due)} + erken ödeme ${fmt(ex)}, faiz %${String(l.rate).replace('.',',')}`:am?`taksit, faiz %${String(l.rate).replace('.',',')}`:`taksit, ${diffMonths(nw.key,loanLast(l))+1} taksit kaldı`)}
-  const order=st.debts.map((d,i)=>({d,i})).filter(x=>x.d.balance>0.5).sort((a,b)=>(Number(b.d.rate)||0)-(Number(a.d.rate)||0)||a.d.balance-b.d.balance);
-  for(const {d} of order){const p=nw.pay[d.id]||0;h+=line(esc(d.name||'Eksi bakiye'),p?fmt(p):'Şimdilik sadece faiz',p?`ek ödeme, aylık faiz %${String(d.rate).replace('.',',')}`:`sırası gelince kapanacak`)}
-  h+=line('Birikime',fmt(nw.toSave));
-  h+=line('Yaşamak için kalan',fmt(nw.live),'ayırmadığın kısım');
- }
+function renderPay(r){
+ const n=r.now;$('payTitle').textContent=mName(n.key)+' için plan';
+ const row=(a,b,s,d)=>`<div class="pay${d?' do':''}"><span>${a}${s?`<small>${s}</small>`:''}</span><b>${b}</b></div>`;
+ let h=row('Gelirin',fmt(n.income+n.lump),n.bonus?`${fmt(n.bonus)} ikramiye dahil`:'');
+ h+=row('Giderler',fmt(n.exp));
+ const inst=n.loan-n.freed;if(inst>0.5)h+=row('Kredi taksitleri',fmt(inst));
+ for(const x of [...st.debts,...st.loans]){const v=n.pay[x.id];if(v>0.5)h+=row('Borca öde: '+esc(x.name||'Borç'),fmt(v),st.loans.includes(x)?'taksit dışında, erken kapatmak için':'faizi en yüksek borçtan başla',true)}
+ if(n.toSave>0.5||!n.toDebt)h+=row('Kenara koy',fmt(Math.max(0,n.toSave)),'',true);
+ h+=n.short>0.5?`<div class="pay"><span>Eksik kalan</span><b class="neg">${fmt(n.short)}</b></div>`:row('Sana kalan',fmt(n.live),'bu ay rahatça harcayabileceğin');
  $('payPlan').innerHTML=h;
- // roadmap
- const fw=r.fwd,ev=[];
- const lim=Math.min(fw.length,Math.max(r.future,r.reachIdx+1,r.debtFreeIdx+1,1));
- const lastKey=fw[lim-1]?.key;
- const inWin=k=>k&&fw[0]&&diffMonths(fw[0].key,k)>=0&&diffMonths(k,lastKey)>=0;
- for(const sl of st.salaries){if(inWin(sl.end)){const v=salaryAt(sl,sl.end);ev.push({k:sl.end,c:'warn',t:`${sl.name||'Maaş'} son maaşı`,s:`Sonraki aydan gelir ayda ${fmt(v)} azalıyor.`})}}
- for(const l of st.loans){const k=r.loanEnd[l.id];if(!inWin(k))continue;const last=loanLast(l);const early=loanAmort(l)&&last&&diffMonths(k,last)>0;
-  ev.push({k,c:'loan',t:early?`${l.name||'Kredi'} erken kapanıyor`:`${l.name||'Kredi'} son taksidi`,s:early?`Normalden ${diffMonths(k,last)} ay erken. Taksidi ${mName(last)} ayına kadar diğer borçlara gidiyor.`:`Sonraki aydan ayda ${fmt(l.payment)} boşa çıkıyor.`})}
+}
+function renderRoad(r){
+ const fw=r.fwd,ev=[],lim=Math.min(fw.length,Math.max(r.reachIdx>=0?r.reachIdx+1:120,r.debtFreeIdx+1));
+ const lastKey=fw[lim-1].key,inWin=k=>k&&diffMonths(fw[0].key,k)>=0&&diffMonths(k,lastKey)>=0;
+ for(const sl of st.salaries)if(inWin(sl.end))ev.push({k:sl.end,c:'warn',t:`${sl.name||'Maaş'} bitiyor`,s:`Gelirin ayda ${fmt(salaryAt(sl,sl.end))} azalıyor.`});
+ for(const l of st.loans){const k=r.loanEnd[l.id];if(!inWin(k))continue;const last=loanLast(l),early=loanAmort(l)&&last?diffMonths(k,last):0;
+  ev.push({k,c:'loan',t:`${l.name||'Kredi'} bitiyor`,s:early>0?`Normalden ${early} ay erken.`:`Ayda ${fmt(l.payment)} boşa çıkıyor.`})}
  const prev={};st.debts.forEach((d,i)=>prev[d.id]=r.curBal.debts[i]);
- for(let i=0;i<lim;i++){for(const d of st.debts){const b=fw[i].bals[d.id];if(prev[d.id]>0.5&&b<=0.5)ev.push({k:fw[i].key,c:'debt',t:`${d.name||'Eksi bakiye'} kapanıyor`,s:`Bu ay ${fmt(fw[i].pay[d.id]||0)} ödeyerek.`});prev[d.id]=b}}
- if(r.debtNow>0.5&&r.saveStartKey&&inWin(r.saveStartKey)){const x=fw.find(f=>f.key===r.saveStartKey);ev.push({k:r.saveStartKey,c:'goal',t:'Birikime başlıyorsun',s:`İlk ay ${fmt(x.toSave)}.`})}
- for(const l of st.lumps||[])if(inWin(l.month))ev.push({k:l.month,c:'goal',t:l.name||'Tek seferlik gelir',s:`${fmt(l.amount)} giriyor.`});
- let acc=r.realNow,ci=0;const parts=st.goal.parts.filter(x=>Number(x.amount)>0);let cumT=0;const th=parts.map(x=>(cumT+=Number(x.amount)));
+ for(let i=0;i<lim;i++)for(const d of st.debts){const b=fw[i].bals[d.id];if(prev[d.id]>0.5&&b<=0.5)ev.push({k:fw[i].key,c:'debt',t:`${d.name||'Eksi bakiye'} kapanıyor`,s:'Bu borçtan kurtuluyorsun.'});prev[d.id]=b}
+ if(r.debtNow>0.5&&inWin(r.saveStartKey))ev.push({k:r.saveStartKey,c:'goal',t:'Para birikmeye başlıyor',s:`İlk ay ${fmt(fw.find(f=>f.key===r.saveStartKey).toSave)}.`});
+ for(const l of st.lumps)if(inWin(l.month))ev.push({k:l.month,c:'goal',t:l.name||'Tek seferlik gelir',s:`${fmt(l.amount)} geliyor.`});
+ let acc=r.realNow,ci=0,cum=0;const parts=st.goal.parts.filter(x=>x.amount>0),th=parts.map(x=>cum+=x.amount);
  while(ci<th.length&&acc>=th[ci])ci++;
- for(let i=0;i<lim&&ci<th.length;i++){acc+=fw[i].toSave;while(ci<th.length&&acc>=th[ci]){ev.push({k:fw[i].key,c:'goal',t:`${parts[ci].name||'Hedef kalemi'} için para tamam`,s:`Birikim ${fmt(acc)}.`});ci++}}
- if(inWin(st.target)){const i=diffMonths(fw[0].key,st.target);ev.push({k:st.target,c:r.gapFinal>=0?'goal':'warn',t:'Hedef tarih',s:`Birikim ${fmt(r.projFinal)}, hedefin ${r.gapFinal>=0?'üstünde':fmt(-r.gapFinal)+' altında'}.`})}
+ for(let i=0;i<lim&&ci<th.length;i++){acc+=fw[i].toSave;while(ci<th.length&&acc>=th[ci]){ev.push({k:fw[i].key,c:'goal',t:`${parts[ci].name||'Hedef'} için para tamam`,s:ci===th.length-1?'Hedefinin tamamına ulaştın.':`Toplam birikimin ${fmt(acc)}.`});ci++}}
  ev.sort((a,b)=>diffMonths(b.k,a.k));
- $('road').innerHTML=ev.map(e=>`<li class="k-${e.c}"><div class="m">${mName(e.k)}</div><b>${esc(e.t)}</b><span>${esc(e.s)}</span></li>`).join('')||'<li><b>Henüz yol haritası yok</b><span>Gelir, gider ve hedefini gir.</span></li>';
- // rate comparison
- $('cmp').innerHTML='<thead><tr><th>Oran</th><th>Borç biter</th><th>Hedefe ulaşma</th><th>Hedef tarihte</th></tr></thead><tbody>'+RATES.map(x=>{const q=x===rt?r:calc(st,x,today());return `<tr data-rate="${x}" class="${x===rt?'sel':''}"><td>%${x}</td><td>${debtTxt(q)}</td><td>${q.reached?'Ulaştın':q.reachKey?mName(q.reachKey):'—'}</td><td>${fmtN(q.projFinal)}</td></tr>`}).join('')+'</tbody>';
+ const li=e=>`<li class="k-${e.c}"><div class="m">${mName(e.k)}</div><b>${esc(e.t)}</b><span>${esc(e.s)}</span></li>`;
+ $('road').innerHTML=ev.slice(0,3).map(li).join('')||'<li><b>Henüz adım yok</b><span>Bilgilerini girince burada çıkar.</span></li>';
+ $('road2').innerHTML=ev.slice(3).map(li).join('');$('roadMore').hidden=ev.length<=3;
+}
+function renderWhy(r){
+ const P=[],rt=st.rate;
+ if(r.interestNow>0.5)P.push(`Borçların ayda yaklaşık ${fmt(r.interestNow)} faiz yazıyor. Bu yüzden ayırdığın para önce faizi en yüksek borca gidiyor, borç bitince birikime dönüyor.`);
+ if(r.loanLeft>0.5&&r.loansEndKey)P.push(`Kredilerden yaklaşık ${fmt(r.loanLeft)} kaldı, sonuncusu ${mName(r.loansEndKey)} ayında bitiyor.`);
+ const unR=st.debts.some(d=>d.balance>0&&!(Number(d.rate)>0));if(unR)P.push('Faizi boş olan eksi bakiyeler var. Yazarsan plan daha doğru olur.');
+ for(const sl of st.salaries){if(!sl.end||diffMonths(r.now.key,sl.end)<0)continue;
+  let s=`${sl.name||'Maaş'} ${mName(sl.end)} ayında bitiyor, gelirin ayda ${fmt(salaryAt(sl,sl.end))} azalıyor.`;
+  if(r.debtNow>0.5){const before=q=>q.debtFreeKey&&diffMonths(q.debtFreeKey,sl.end)>=0;
+   if(before(r))s+=' Eksi bakiyelerin o zamana kadar kapanmış oluyor.';
+   else{const ok=RATES.find(x=>x>rt&&before(run(x)));s+=ok?` O zamana kadar eksi bakiyeleri kapatmak için en az %${ok} ayırman gerekiyor.`:' Eksi bakiyeler %80 ayırsan bile o zamana kadar kapanmıyor.'}}
+  P.push(s)}
+ if(rt<80&&r.debtNow>0.5){const hi=run(80);if(hi.debtFreeKey&&(!r.debtFreeKey||diffMonths(hi.debtFreeKey,r.debtFreeKey)>=2))P.push(`%80 ayırırsan eksi bakiyeler ${mName(hi.debtFreeKey)} ayında kapanır${r.debtFreeKey?`, ${diffMonths(hi.debtFreeKey,r.debtFreeKey)} ay daha erken`:''}.`)}
+ if(!P.length)P.push(`Her ay gelirinden giderler çıkıyor, kalanın %${rt} kadarı birikime ekleniyor.`);
+ $('assess').innerHTML=P.map(x=>`<p>${esc(x)}</p>`).join('');
+ let acc=r.realNow;
+ $('planTable').innerHTML='<thead><tr><th>Ay</th><th>Gelir</th><th>Gider ve taksit</th><th>Borca</th><th>Birikime</th><th>Toplam birikim</th></tr></thead><tbody>'+
+  r.fwd.slice(0,r.reachIdx>=0?r.reachIdx+1:60).map(x=>{acc+=x.toSave;return `<tr><td>${mName(x.key)}</td><td>${fmtN(x.income+x.lump)}</td><td class="${x.remain<0?'neg':''}">${fmtN(x.exp+x.loan-x.freed)}</td><td>${x.toDebt?fmtN(x.toDebt):'—'}</td><td>${fmtN(x.toSave)}</td><td>${fmtN(acc)}</td></tr>`}).join('')+'</tbody>';
+}
+function renderRecs(r){
+ const pl={};r.rows.forEach(x=>pl[x.key]=x.planned);
+ const keys=[...new Set([...r.rows.map(x=>x.key),...Object.keys(st.actuals).filter(validKey)])].sort().reverse();
+ $('recs').innerHTML=keys.map(k=>{
+  const v=st.actuals[k],p=pl[k],d=has(k)&&p!==undefined?v-p:null;
+  const s=!has(k)?'Kaydedilmedi':d===null||p<1?'':Math.abs(d)<1?'Tam plandaki kadar':d>0?`Plandan ${fmt(d)} fazla`:`Plandan ${fmt(-d)} az`;
+  return `<div class="rec"><div><b>${mName(k)}</b><small class="${d===null||p<1||Math.abs(d)<1?'':cls(d)}">${s}</small></div>${has(k)?`<b>${fmt(v)}</b>`:''}<button class="btn ghost sm" type="button" data-rec="${k}">${has(k)?'Düzelt':'Ekle'}</button>${has(k)?`<button class="x" style="width:40px" type="button" data-delact="${k}" aria-label="${mName(k)} kaydını sil">×</button>`:''}</div>`}).join('')||'<p class="note">Henüz kayıt yok.</p>';
+ $('adjSec').hidden=!st.adjustments.length;
+ $('adjList').innerHTML=st.adjustments.slice().reverse().map(a=>`<div class="rec"><div>${esc(a.date||'')}</div><b class="${cls(a.amount)}">${sign(a.amount)}</b><button class="x" style="width:40px" type="button" data-deladj="${esc(a.id)}" aria-label="Sil">×</button></div>`).join('');
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 const salById=id=>st.salaries.find(x=>x.id===id);
@@ -866,6 +832,10 @@ function listInput(e){
   else{const n=parseNum(inp.value);item[f]=isNaN(n)?(li.dataset.key==='loans'&&f==='balance'?null:0):n}
   if(f==='balance'&&e.type==='change'&&(item.startBalance===null||item.startBalance===undefined||diffMonths(st.start,today())<=0))item.startBalance=item.balance;
   touch();return}
+ if(f==='per'){const n=parseNum(inp.value);item.periods=item.periods||{};if(isNaN(n))delete item.periods[inp.dataset.p];else item.periods[inp.dataset.p]=n;touch();return}
+ if(f==='amount'&&li.dataset.key==='expenses'){const cur=halfOf(today()),v=parseNum(inp.value),n=isNaN(v)?0:v;
+  if(Object.keys(item.periods||{}).some(p=>p<=cur))item.periods[cur]=n;else item.amount=n;
+  item.asOf=today();touch();return}
  if(f==='name')item.name=inp.value;
  else if(f==='from'){if(!validKey(inp.value))return;item.from=inp.value}
  else if(f==='month')item.month=Number(inp.value)||1;
@@ -876,22 +846,49 @@ function listInput(e){
 }
 ['incList','expList','partList','salList','bonList','lumpList','loanList','debtList'].forEach(id=>{
  $(id).addEventListener('input',listInput);$(id).addEventListener('change',listInput);
- $(id).addEventListener('focusout',e=>{const inp=e.target;if(inp.dataset&&['amount','payment','balance'].includes(inp.dataset.f)){const n=parseNum(inp.value);inp.value=isNaN(n)||!n?'':fmtN(n)}setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#incList,#expList,#partList,#salList,#bonList,#lumpList,#loanList,#debtList'))render()},0)});
+ $(id).addEventListener('focusout',e=>{const inp=e.target;if(inp.dataset&&['amount','payment','balance','per'].includes(inp.dataset.f)){const n=parseNum(inp.value);inp.value=isNaN(n)||!n?'':fmtN(n)}setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#incList,#expList,#partList,#salList,#bonList,#lumpList,#loanList,#debtList'))render()},0)});
 });
+/* ay kaydı: kenara konan para + borçların bugünkü tutarı tek yerde */
+const recOwed=()=>[...st.debts,...st.loans.filter(l=>loanAmort(l)&&l.balance!==null)];
+function fillRec(k){
+ const r=run(st.rate),f=r.plan.find(x=>x.key===k),pl=r.now.key===k?r.now.toSave:f?f.toSave:null;
+ $('actAmount').value=has(k)?fmtN(st.actuals[k]):'';
+ $('actHint').textContent=(pl===null?'':pl>0.5?`Plan: ${fmt(pl)}. `:'Bu ay plan birikim değil, borç ödemek. ')+'Hiç koyamadıysan 0 yaz.';
+}
+function openRec(k){
+ k=k||recMonth();$('actMonth').value=k;$('actMonth').max=today();$('recErr').textContent='';fillRec(k);
+ const o=recOwed();
+ $('recDebts').innerHTML=o.length?'<p class="note" style="margin:0 0 8px">Borçların bugünkü tutarı değiştiyse düzelt:</p>'+o.map(x=>`<label>${esc(x.name||'Borç')} (₺)</label><input style="margin-bottom:10px" data-owe="${esc(x.id)}" inputmode="decimal" autocomplete="off" value="${esc(fmtN(x.balance))}">`).join(''):'';
+ $('recDlg').showModal();
+}
+$('recBtn').addEventListener('click',()=>openRec());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b)openRec(b.dataset.rec)});
+$('recCancel').addEventListener('click',()=>$('recDlg').close());
+$('actMonth').addEventListener('change',e=>{if(validKey(e.target.value))fillRec(e.target.value)});
 $('actForm').addEventListener('submit',e=>{
- e.preventDefault();const k=$('actMonth').value,n=parseNum($('actAmount').value);
- if(!validKey(k)){toast('Ayı seç');return}
- if(isNaN(n)){toast('Tutarı yaz');$('actAmount').focus();return}
- st.actuals[k]=n;$('actAmount').value='';$('actAmount').blur();touch();toast(mName(k)+': '+fmt(n)+' kaydedildi');
+ e.preventDefault();const k=$('actMonth').value,n=parseNum($('actAmount').value),err=t=>{$('recErr').textContent=t};
+ if(!validKey(k))return err('Ayı seç.');
+ if(diffMonths(k,today())<0)return err('Gelecek bir ay kaydedilemez.');
+ if(isNaN(n))return err('Kenara koyduğun tutarı yaz. Hiç koyamadıysan 0 yaz.');
+ const ups=[];
+ for(const i of $('recDebts').querySelectorAll('[data-owe]')){const v=parseNum(i.value);if(isNaN(v))return err('Borç tutarını yaz. Bittiyse 0 yaz.');ups.push([i,v])}
+ for(const [i,v] of ups){const x=recOwed().find(q=>q.id===i.dataset.owe);if(!x||i.value===i.defaultValue)continue;
+  if(x.startBalance===null||x.startBalance===undefined)x.startBalance=x.balance;x.balance=v}
+ st.actuals[k]=n;$('recDlg').close();touch();toast(mName(k)+' kaydedildi');
 });
 $('valForm').addEventListener('submit',e=>{
- e.preventDefault();const n=parseNum($('valNew').value);
- if(isNaN(n)){toast('Bugünkü değeri yaz');return}
- const r=calc(st,st.rate,today());const d=n-r.realNow;
- if(Math.abs(d)<0.5){toast('Değer zaten aynı');return}
- const now=new Date();st.adjustments.push({id:uid(),date:now.getDate()+' '+MONTHS[now.getMonth()]+' '+now.getFullYear(),amount:d});
- $('valNew').value='';$('valNew').blur();touch();toast('Birikim değeri '+fmt(n)+' oldu');
+ e.preventDefault();const n=parseNum($('valNew').value);if(isNaN(n)){toast('Tutarı yaz');return}
+ const d=n-run(st.rate).realNow;$('valNew').blur();
+ if(Math.abs(d)<1){toast('Tutar zaten aynı');return}
+ // Henüz kayıt yoksa bu başlangıç birikimidir; varsa fark ayrı bir değişim olarak tutulur
+ if(!Object.keys(st.actuals).length&&!st.adjustments.length)st.startSavings=n;
+ else{const w=new Date();st.adjustments.push({id:uid(),date:w.getDate()+' '+MONTHS[w.getMonth()]+' '+w.getFullYear(),amount:d})}
+ touch();toast('Birikimin '+fmt(n)+' oldu');
 });
+$('freshBtn').addEventListener('click',()=>{
+ st.salaries=[{id:uid(),name:'',bonus:false,raisePct:20,raiseMonth:7,entries:[{id:uid(),from:today(),amount:0}]}];
+ st.bonuses=[];st.incomes=[];st.expenses.forEach(x=>{x.amount=0;x.periods={}});st.goal.parts.forEach(x=>x.amount=0);
+ touch();showView('bilgi',true);document.querySelector('.grp').open=true});
 function salField(e){const inp=e.target.closest('[data-sf]');if(!inp)return;const sl=salById(inp.closest('[data-sal]').dataset.sal);if(!sl)return;const f=inp.dataset.sf;
  if(f==='name'){sl.name=inp.value;touch();return}
  if(e.type!=='change')return;
@@ -902,15 +899,17 @@ function salField(e){const inp=e.target.closest('[data-sf]');if(!inp)return;cons
  touch()}
 $('salList').addEventListener('input',salField);$('salList').addEventListener('change',salField);
 $('startMonth').addEventListener('change',e=>{if(validKey(e.target.value)){st.start=e.target.value;touch()}});
-$('targetMonth').addEventListener('change',e=>{if(validKey(e.target.value)){st.target=e.target.value;touch()}});
 $('startSavings').addEventListener('change',e=>{const n=parseNum(e.target.value);st.startSavings=isNaN(n)?0:n;e.target.value=st.startSavings?fmtN(st.startSavings):'';touch()});
 
 /* backup */
 const backupText=()=>JSON.stringify({app:'birikim-hedefim',savedAt:new Date().toISOString(),data:st},null,1);
 $('cpBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backupText());toast('Yedek kopyalandı. Notlar\'a yapıştırıp sakla.')}catch(e){$('impText').value=backupText();$('impText').closest('details').open=true;$('impText').select();toast('Kopyalanamadı, metni elle kopyala')}});
 let downloads=null;
-(async()=>{try{downloads=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(downloads)$('dlBtn').hidden=false}catch(e){}})();
-$('dlBtn').addEventListener('click',async()=>{try{await downloads.save({filename:'birikim-yedek-'+new Date().toISOString().slice(0,10)+'.json',data:backupText()});toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyala düğmesini kullan')}});
+(async()=>{try{downloads=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}})();
+$('dlBtn').addEventListener('click',async()=>{const filename='birikim-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+ try{if(downloads)await downloads.save({filename,data:backupText()});
+  else{const u=URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+  toast('Yedek indiriliyor')}catch(e){toast('İndirilemedi, kopyala düğmesini kullan')}});
 $('impFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{$('impText').value=await f.text()}catch(x){toast('Dosya okunamadı')}});
 let impArmed=false;
 $('impBtn').addEventListener('click',()=>{
@@ -931,7 +930,7 @@ function mergeData(hd){
  if(n('loans'))st.loans=x.loans;
  if(n('debts'))st.debts=x.debts.map(d=>Object.assign(d,{startBalance:d.balance}));
  if(validKey(hd.start))st.start=hd.start;
- touch();toast('Bilgiler eklendi');showView('yol',true)}
+ touch();toast('Bilgiler eklendi');showView('ozet',true)}
 /* link data */
 const hashData=readHashData();
 if(hashData){
