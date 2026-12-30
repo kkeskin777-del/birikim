@@ -106,6 +106,8 @@ footer{padding:26px 0 calc(env(safe-area-inset-bottom) + 30px);font-size:13px;co
 /* sade görünüm */
 .answer{margin-top:14px}.answer small{display:block;font-size:15px;opacity:.9}
 .answer b{display:block;font:700 40px/1.1 Outfit,sans-serif;margin:4px 0}
+.answer.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.answer.two b{font-size:25px}
+.answer.two>div+div{border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
 .scene svg{max-height:30vh}
 .li.sal{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px}.li.sal input{padding:10px 8px}
 .toast{bottom:calc(env(safe-area-inset-bottom) + 84px);width:max-content;max-width:calc(100vw - 32px)}
@@ -137,23 +139,24 @@ dialog::backdrop{background:rgba(0,0,0,.5)}dialog form>div{margin-bottom:12px}
 <div class="view" data-view="ozet">
 <header class="hero"><div class="wrap">
  <div class="top"><h1 style="font-size:20px">Birikim hedefim</h1><span class="sync" id="sync">Yükleniyor…</span></div>
- <div class="answer"><small id="ansTop"></small><b id="ansBig"></b><small id="ansSub"></small></div>
- <div class="scene" id="scene"></div>
+ <div class="answer" id="answer"></div>
  <div class="prog"><i id="progBar"></i></div>
  <div class="progtx"><span id="nowVal"></span><span id="goalVal"></span></div>
+ <div class="scene" id="scene"></div>
 </div></header>
 <main class="wrap">
+ <section>
+  <h2 style="margin-bottom:4px">Ne kadar ayıracaksın?</h2>
+  <p class="note" style="margin:0 0 10px">Gider ve taksitlerden sonra kalan paranın yüzdesi. Yüzdenin altında hedefine ulaşacağın ay yazıyor.</p>
+  <div class="rates" id="tabs"></div>
+ </section>
  <div id="sampleBox" class="warn" hidden><b>Bunlar örnek rakamlar.</b> Kendi bilgilerini girince sonuç sana göre çıkar.<div class="acts"><button class="btn" type="button" id="freshBtn">Kendi bilgilerimi gir</button></div></div>
  <div id="warn"></div>
  <section>
   <h2 id="payTitle">Bu ay ne yapmalısın?</h2>
   <div class="card" style="padding:4px 14px" id="payPlan"></div>
   <button class="btn" style="width:100%;min-height:52px" type="button" id="recBtn"></button>
- </section>
- <section>
-  <h2 style="margin-bottom:4px">Ne kadar ayıracaksın?</h2>
-  <p class="note" style="margin:0 0 10px">Gider ve taksitlerden sonra kalan paranın yüzdesi. Altında hedefe ulaşacağın tarih yazıyor, dokunup dene.</p>
-  <div class="rates" id="tabs"></div>
+  <p class="note" id="recNote" hidden></p>
  </section>
  <section>
   <h2>Sırada ne var?</h2>
@@ -628,6 +631,10 @@ function expHTML(){const cur=halfOf(today());return st.expenses.map(x=>{
   <input aria-label="Şu anki aylık tutar" data-f="amount" inputmode="decimal" value="${now?esc(fmtN(now)):''}" placeholder="Tutar ₺">
   <button class="x" type="button" data-del aria-label="Sil">×</button>
   <div class="full">${more('exp-'+x.id,'Sonraki dönemler'+(n?` (${n} dönem girildi)`:''),hs.map(p=>`<div class="half"><label for="p-${esc(x.id)}-${p}">${halfName(p)}</label><input id="p-${esc(x.id)}-${p}" data-f="per" data-p="${p}" inputmode="decimal" autocomplete="off" value="${p in ps?esc(fmtN(ps[p])):''}" placeholder="${esc(fmtN(expenseIn(x,p)))}"></div>`).join('')+'<p class="note">Aylık tutarı yaz. Boş bıraktığın dönem, önceki tutarla devam eder.</p>')}</div></div>`}).join('')||'<p class="note">Henüz yok.</p>'}
+// Bu ay sayılmayan maaşın nedenini söyle
+function salNote(sl){const t=today(),f=sl.entries.filter(e=>e.amount>0).map(e=>e.from).sort()[0];if(!f)return '';
+ const m=diffMonths(t,f)>0?`Bu maaş ${mName(f)} ayından itibaren hesaba katılıyor. Şimdiden alıyorsan ayı düzelt.`:sl.end&&diffMonths(sl.end,t)>0?`Son maaş ayı ${mName(sl.end)} olduğu için artık hesaba katılmıyor. Devam ediyorsa Ayrıntı bölümünden bu ayı sil.`:'';
+ return m?`<p class="note" style="margin:0 0 8px">${m}</p>`:''}
 function salHTML(){return st.salaries.map((sl,si)=>`<div class="card" data-sal="${esc(sl.id)}">
   <div class="li sal"><input aria-label="Maaş adı" data-sf="name" value="${esc(sl.name)}" placeholder="Maaş ${si+1}"><span></span><button class="x" type="button" data-delsal aria-label="Bu maaşı sil">×</button></div>
   <label>Hangi aydan beri, ne kadar?</label>
@@ -635,6 +642,7 @@ function salHTML(){return st.salaries.map((sl,si)=>`<div class="card" data-sal="
    <input type="month" aria-label="Başladığı ay" data-f="from" value="${esc(x.from)}">
    <input aria-label="Tutar" data-f="amount" inputmode="decimal" value="${x.amount?esc(fmtN(x.amount)):''}" placeholder="Tutar ₺">
    <button class="x" type="button" data-del aria-label="Sil">×</button></div>`).join('')}
+  ${salNote(sl)}
   <button class="btn ghost sm" type="button" data-addent>Zam aldım</button>
   ${more('sal-'+sl.id,'Ayrıntı: yıllık zam, ikramiye, bitiş',`<div class="grid">
    <div><label>Yıllık zam ayı</label><select data-sf="raiseMonth">${monthOpts(sl.raiseMonth)}</select></div>
@@ -665,8 +673,14 @@ function debtHTML(){return st.debts.map(x=>`<div class="li debt" data-key="debts
 
 /* Hedef tarih artık girilmiyor: hesap 30 yıl ileriye kadar yapılıp ulaşma ayı bulunuyor.
    Eski kayıttaki hedef tarih (st.target) silinmiyor, sadece kullanılmıyor. */
+// Hiç gelir başlamadıysa plan ilk maaş ayından başlar; yoksa bu ay "0 ₺ gelir" görünüp giderler borca yazılırdı
+function planStart(){
+ const t=today();if(sum(st.incomes)>0)return st.start;
+ const f=st.salaries.map(s=>s.entries.filter(e=>e.amount>0).map(e=>e.from).sort()[0]).filter(Boolean).sort()[0];
+ return f&&diffMonths(t,f)>0&&diffMonths(st.start,f)>0?f:st.start}
 function run(rate){
- const r=calc(Object.assign({},st,{target:addMonths(today(),360)}),rate,today());
+ const t=today(),start=planStart(),early=l=>diffMonths(t,l.month)>=0&&diffMonths(l.month,start)>0;
+ const r=calc(Object.assign({},st,{start,target:addMonths(t,360),lumps:st.lumps.map(l=>early(l)?Object.assign({},l,{month:start}):l)}),rate,t);
  r.shortMonths=r.fwd.slice(0,r.reachIdx>=0?r.reachIdx+1:60).filter(x=>x.short>0.5).length;
  return r}
 function span(n){if(n<=0)return 'bu ay';const y=Math.floor(n/12),m=n%12;return [y?y+' yıl':'',m?m+' ay':''].filter(Boolean).join(' ')+' sonra'}
@@ -678,15 +692,20 @@ function recMonth(){const t=today(),p=addMonths(t,-1);return new Date().getDate(
 
 function render(){
  const t=today(),r=run(st.rate);
- let top='Bu gidişle hedefine ulaşacağın tarih',big='',sub='';
- if(!r.goal){top='Önce hedefini yaz';big='Hedefin ne?';sub='Bilgilerim sekmesinde Hedefim başlığına dokun.'}
- else if(r.reached){top='Tebrikler';big='Hedefine ulaştın';sub=''}
- else if(!hasIncome()){top='Tarihi söyleyebilmem için';big='Gelirini yaz';sub='Bilgilerim sekmesinde Gelirlerim başlığına dokun.'}
- else if(r.reachKey){big=mName(r.reachKey);sub=span(diffMonths(t,r.reachKey))}
- else{top='Bu gidişle';big='Hedefe ulaşılmıyor';sub=r.debtNow>0.5&&!r.debtFreeKey?'Borcun faizi ödediğinden hızlı büyüyor.':'Giderlerden sonra yeterince para kalmıyor.'}
- const debt=r.debtNow>0.5||r.loansEndKey;
- if(debt&&r.allFreeKey)sub+=(sub?' · ':'')+'borçların biter: '+mName(r.allFreeKey);
- $('ansTop').textContent=top;$('ansBig').textContent=big;$('ansSub').textContent=sub;
+ const box=(a,b,c)=>`<div><small>${a}</small><b>${b}</b><small>${c||''}</small></div>`;
+ // borç ve hedef iki ayrı tarih: karışmasın diye ayrı kutularda, önce olan solda
+ const debt=r.debtNow>0.5||r.loansEndKey,stuck=r.debtNow>0.5&&!r.debtFreeKey;
+ const freeKey=stuck?null:[r.debtNow>0.5?r.debtFreeKey:null,r.loansEndKey].filter(Boolean).sort().pop();
+ let goal,ok=false;
+ if(!r.goal)goal=box('Önce hedefini yaz','Hedefin ne?','Bilgilerim sekmesinde Hedefim başlığına dokun.');
+ else if(r.reached)goal=box('Tebrikler','Hedefine ulaştın');
+ else if(!hasIncome())goal=box('Tarihi söyleyebilmem için','Gelirini yaz','Bilgilerim sekmesinde Gelirlerim başlığına dokun.');
+ else{ok=true;goal=r.reachKey?box('Hedefine ulaşırsın',mName(r.reachKey),span(diffMonths(t,r.reachKey)))
+  :box('Hedefin','Ulaşılmıyor',stuck?'Borcun faizi ödediğinden hızlı büyüyor.':'Giderlerden sonra yeterince para kalmıyor.')}
+ const boxes=[goal];
+ if(ok&&debt){const d=freeKey?box('Borçların biter',mName(freeKey),span(diffMonths(t,freeKey))):box('Borçların','Bitmiyor','Bu yüzdeyle kapanmıyor.');
+  if(freeKey&&r.reachKey&&diffMonths(r.reachKey,freeKey)>0)boxes.push(d);else boxes.unshift(d)}
+ $('answer').className='answer'+(boxes.length>1?' two':'');$('answer').innerHTML=boxes.join('');
  const p=Math.max(0,Math.min(1,r.progress)),H=260;
  $('fillRect').setAttribute('y',H*(1-p));$('fillRect').setAttribute('height',H*p);
  $('progBar').style.width=p*100+'%';
@@ -695,16 +714,18 @@ function render(){
  $('sampleBox').hidden=!st.sample;
  let w='';
  if(r.shortMonths)w=`${r.shortMonths} ayda gelirin gider ve taksitlere yetmiyor. Eksik kalan kısım borca eklenmiş sayılıyor.`;
- else if(r.debtNow>0.5&&!r.debtFreeKey)w='Bu yüzdeyle borcun kapanmıyor. Aşağıdan daha yüksek bir yüzde seç.';
+ else if(r.debtNow>0.5&&!r.debtFreeKey)w='Bu yüzdeyle borcun kapanmıyor. Yukarıdan daha yüksek bir yüzde seç.';
  $('warn').innerHTML=w?`<div class="warn">${w}</div>`:'';
  $('tabs').innerHTML=RATES.map(x=>{const q=x===st.rate?r:run(x);return `<button type="button" data-rate="${x}" aria-pressed="${x===st.rate}" aria-selected="${x===st.rate}">%${x}<small>${q.reached?'Tamam':q.reachKey?shortM(q.reachKey):'—'}</small></button>`}).join('');
  renderPay(r);renderRoad(r);renderWhy(r);renderRecs(r);
  const rk=recMonth();
  $('recBtn').textContent=has(rk)?`${mName(rk)} kaydedildi ✓ Düzelt`:`${mName(rk)} kaydını gir`;
  $('recBtn').className='btn'+(has(rk)?' ghost':'');
+ const wait=diffMonths(t,planStart())>0&&!has(rk);
+ $('recBtn').hidden=wait;$('recNote').hidden=!wait;$('recNote').textContent=wait?`Plan ${mName(planStart())} ayında başlıyor. İlk kaydını o ay girersin.`:'';
  // bilgilerim
- const mi=monthInfo(st,t),owe=r.debtNow+r.loanLeft;
- $('sGelir').textContent='ayda '+fmt(mi.salary+mi.other);
+ const mi=monthInfo(st,t),ni=r.now,owe=r.debtNow+r.loanLeft;
+ $('sGelir').textContent=mi.salary+mi.other>0||!(ni.salary+ni.other>0)?'ayda '+fmt(mi.salary+mi.other):`${mName(ni.key)}: ayda ${fmt(ni.salary+ni.other)}`;
  $('sGider').textContent='ayda '+fmt(mi.exp);
  $('sBorc').textContent=owe>0.5?'kalan '+fmt(owe):'yok';
  $('sBirikim').textContent=fmt(r.realNow);
